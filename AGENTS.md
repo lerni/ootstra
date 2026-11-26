@@ -288,6 +288,8 @@ Add these to any URL during development:
   
 - **Log inspection**: Use `grep_search` or `read_file` on `silverstripe.log`
 
+- **Screenshots to disk**: The browser tools can't save files into the container. Playwright + Chromium are preinstalled in the web image (`.ddev/web-build/Dockerfile`); use `node .ddev/scripts/screenshot.cjs <url> <out.png> [--selector=CSS] [--full-page]`. For custom flows `require` the global module: `require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright')`. Use `ignoreHTTPSErrors: true` and `--no-sandbox`. Convert/crop with ImageMagick (`convert`) if needed.
+
 **Example agent debugging workflow:**
 ```bash
 # 1. Check for static analysis errors

@@ -6,3 +6,8 @@ RUN npm i -g @biomejs/biome@2
 RUN apt-get install -y codespell libvips42t64
 RUN curl -sLo /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 \
     && chmod +x /usr/local/bin/cloudflared
+# Playwright + headless Chromium (shared path so any container user can run it), see .ddev/scripts/screenshot.cjs
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/ms-playwright
+RUN npm i -g playwright \
+    && npx playwright install --with-deps chromium \
+    && chmod -R a+rX /opt/ms-playwright
