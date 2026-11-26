@@ -113,16 +113,24 @@ class DbBuildIdeHelperExtension extends Extension
                 $parent ? $this->extensionMethods($parent) : [],
             );
             $methods = array_replace($ownExtensionMethods, $ownRelations);
+            $properties = array_diff_key(
+                $this->dbProperties($class),
+                $parent ? $this->dbProperties($parent) : [],
+            );
 
-            if (!$methods) {
+            if (!$methods && !$properties) {
                 continue;
             }
 
             ksort($methods);
+            ksort($properties);
             $position = strrpos($class, '\\');
             $namespace = $position === false ? '' : substr($class, 0, $position);
             $shortName = $position === false ? $class : substr($class, $position + 1);
-            $byNamespace[$namespace][$shortName] = $methods;
+            $byNamespace[$namespace][$shortName] = [
+                'properties' => $properties,
+                'methods' => $methods,
+            ];
         }
 
         ksort($byNamespace);
@@ -132,10 +140,20 @@ class DbBuildIdeHelperExtension extends Extension
             ksort($classes);
             $stub .= "\nnamespace {$namespace} {\n";
 
-            foreach ($classes as $shortName => $methods) {
+            foreach ($classes as $shortName => $entry) {
+                if ($entry['properties']) {
+                    $stub .= "    /**\n";
+
+                    foreach ($entry['properties'] as $propLine) {
+                        $stub .= "     * {$propLine}\n";
+                    }
+
+                    $stub .= "     */\n";
+                }
+
                 $stub .= "    class {$shortName}\n    {\n";
 
-                foreach ($methods as $methodCode) {
+                foreach ($entry['methods'] as $methodCode) {
                     $stub .= "{$methodCode}\n\n";
                 }
 
@@ -172,6 +190,43 @@ class DbBuildIdeHelperExtension extends Extension
         }
 
         return array_values($classes);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function dbProperties(string $class): array
+    {
+        if (!is_subclass_of($class, DataObject::class)) {
+            return [];
+        }
+
+        $properties = [];
+        $fields = DataObject::getSchema()->databaseFields($class, false);
+
+        foreach ($fields as $name => $spec) {
+            $typeName = (string) strtok((string) $spec, '(');
+
+            if (str_contains($typeName, '\\')) {
+                $parts = explode('\\', $typeName);
+                $typeName = end($parts);
+            }
+
+            if (str_starts_with($typeName, 'DB')) {
+                $typeName = substr($typeName, 2);
+            }
+
+            $phpType = match ($typeName) {
+                'Int', 'BigInt', 'PrimaryKey', 'ForeignKey', 'Year' => 'int',
+                'Boolean' => 'bool',
+                'Float', 'Double', 'Decimal', 'Currency', 'Percentage' => 'float',
+                default => 'string',
+            };
+
+            $properties[$name] = "@property {$phpType} \${$name}";
+        }
+
+        return $properties;
     }
 
     /**

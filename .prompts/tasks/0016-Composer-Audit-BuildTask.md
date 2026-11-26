@@ -21,9 +21,6 @@ admin-gated by core `BuildTask` permissions).
 - No new YAML config — all knobs are CLI/task options, not persisted config
 - Run `php ./vendor/bin/php-cs-fixer fix app/src/Tasks/ComposerAuditTask.php`
   after edits are complete
-- i18n: **out of scope for this task** — strings are plain English for now
-  (internal/ops tool, English-only recipients); revisit with `_t()` if it ever
-  becomes user-facing
 
 ## Decisions
 - Default audits **production deps only** (`--no-dev`); `--include-dev` flag
