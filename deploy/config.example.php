@@ -21,6 +21,9 @@ define('DEP_PHP_PATH', '/usr/local/bin/php84');
 // Remote composer path
 define('DEP_COMPOSER_PATH', '~/bin/composer.phar');
 
+// optional: expose deployed commit hash at public/{DEP_HASHHASH} (16-64 hex chars)
+// define('DEP_HASHHASH', '');
+
 // PHP process name for pkill (default: lsphp, 'php' might be more common)
 if (!defined('DEP_PHP_PROCESS')) {
     define('DEP_PHP_PROCESS', 'lsphp');

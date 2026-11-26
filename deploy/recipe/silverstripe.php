@@ -354,3 +354,30 @@ task('silverstripe:remote_dump', function ($prefix = 'auto'): void {
         writeln('dumps directory size: ' . $dumpsdirsize);
     }
 });
+
+
+desc('Expose deployed commit hash at public/{DEP_HASHHASH}');
+task('silverstripe:expose_revision', function (): void {
+    if (!defined('DEP_HASHHASH') || trim((string) DEP_HASHHASH) === '') {
+        return;
+    }
+
+    $hash = trim((string) DEP_HASHHASH);
+    if (!preg_match('/^[a-f0-9]{16,64}$/i', $hash)) {
+        writeln('<error>Invalid DEP_HASHHASH format (expected 16-64 hex chars).</error>');
+
+        return;
+    }
+
+    if (!test('[ -f {{release_or_current_path}}/REVISION ]')) {
+        writeln('<comment>No REVISION file found, skipping expose_revision.</comment>');
+
+        return;
+    }
+
+    $webroot = test('[ -d {{release_or_current_path}}/public ]')
+        ? '{{release_or_current_path}}/public'
+        : '{{release_or_current_path}}';
+
+    run("cp {{release_or_current_path}}/REVISION {$webroot}/{$hash}");
+});

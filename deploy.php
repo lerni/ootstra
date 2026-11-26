@@ -161,6 +161,7 @@ task('deploy', function () {
     invoke('silverstripe:create_dotenv');
     invoke('deploy:prepare');
     invoke('deploy:vendors');
+    invoke('silverstripe:expose_revision');
     invoke('silverstripe:vendor_expose');
     invoke('silverstripe:remote_dump');
     invoke('silverstripe:htaccessperstage');
