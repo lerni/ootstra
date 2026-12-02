@@ -145,6 +145,26 @@ Tooling is installed and configured inside the devcontainer (`.devcontainer/devc
 #### ORM & Extension stubs for Phpactor
 In dev mode, `DbBuildIdeHelperExtension` hooks into `sake db:build` (`onAfterBuild`) and writes `silverstripe-cache/ide-helper.stub` with all ORM relation methods (`HasManyList<T>`, `ManyManyList<T>`, etc.) and extension-injected methods across `DataObject` subclasses and extended classes. Phpactor merges this file into existing class definitions via `worse_reflection.additive_stubs` in `.phpactor.json` (using the `.stub` extension so the file is never indexed as canonical source), keeping `app/src` free of generated `@method` boilerplate. Phpactor only reads additive stubs on startup, so when the stub content changes the extension sends `SIGTERM` to the running `phpactor language-server` process and the VSCode client respawns it (toggle via `App\Extensions\DbBuildIdeHelperExtension.restart_phpactor_language_server`). On `Extension` classes themselves, add `@extends Extension<Owner>` so `$this->getOwner()` is typed.
 
+### Screenshot snapshots & visual comparison
+`.ddev/scripts/shots.cjs` captures full-page screenshots of an environment (live, test, local) into named snapshots and compares any two of them, e.g. to check the frontend after a boilerplate upmerge or before a deploy. It runs inside the web container with the globally installed Playwright/Chromium, `pixelmatch` and `pngjs` (`.ddev/web-build/Dockerfile`).
+
+```bash
+node .ddev/scripts/shots.cjs capture live                                # → screenshots/live-<date>/
+node .ddev/scripts/shots.cjs capture local --urls-from=live-<date>      # same page list as the live snapshot
+node .ddev/scripts/shots.cjs compare live-<date> local-<date>           # → screenshots/compare/live-<date>__vs__local-<date>/index.html
+node .ddev/scripts/shots.cjs list                                       # existing snapshots & comparisons
+node .ddev/scripts/shots.cjs help
+```
+
+- **Snapshots** live in `screenshots/<label>/` (gitignored): `manifest.json` plus `<viewport>/<page>.png` and `<viewport>/<page>.json` (HTTP status, title, meta description, canonical, visible headings, main text, JSON-LD, JS/HTTP errors). The default label is `<alias>-<YYYY-MM-DD>`. Keep as many as you like (e.g. `live-2026-11-25`, `test-2026-12-01`, `local-2026-12-02`) and compare any two later.
+- **Pages** come from the base URL's `sitemap.xml` by default. Alternatives: `--urls-from=<label>`, `--urls=/a,/b` or `--urls=file.txt`, narrowed down with `--filter=<regex>` / `--only=N`. Use `--force` with `--filter` to re-capture single pages of an existing snapshot.
+- **Viewports**: presets `desktop` (1440×900), `laptop` (1280×800), `tablet` (768×1024) and `mobile` (390×844), or custom sizes with device pixel ratio, e.g. `--viewports=desktop,mobile,1920x1080@2`.
+- **Report**: `index.html` shows thumbnails A · B · diff (click for full size) and findings per page/viewport, filterable by viewport, severity and path. `results.json` has the same data for scripts and agents. Severities: `error` (capture failed, HTTP status changed, new JS/HTTP errors), `changed` (pixel diff > `--threshold`, default 0.5 %, or text/heading/meta changes), `minor` (small pixel or JSON-LD-only changes), `same`. Both origins and `?m=` cache busters are normalised, so live vs. local URLs don't count as changes.
+- **Stable rendering**: cookie banner and BetterNavigator are hidden, animations are disabled, lazy images are loaded, sliders are reset and videos are paused on their first frame. Nothing is masked by default, so 3rd-party content (Instagram feed, YouTube/HubSpot iframes, maps) is compared too. A changed feed shows up as a delta that's easy to judge, while a broken one would otherwise go unnoticed. If needed, mask selectors per run with `--mask=<css>` (pink boxes).
+- **Base URL aliases** are not duplicated anywhere: `local` comes from DDEV (`DDEV_PRIMARY_URL`), remote stages from the `DEP_<STAGE>_URL` constants in `deploy/config.php` (`DEP_LIVE_URL` → `live`, `DEP_TEST_URL` → `test`, see `deploy/config.example.php`). `deploy.php` uses the same constants for the hosts' `url`. The file is read statically, `dep config` isn't used because it would contact the servers. Any full URL works as well: `capture https://example.ch`.
+- **Project settings** are in `.ddev/scripts/shots.config.json`: default viewports, the `hide` selectors and optional `mask` selectors (empty by default). Extra or overriding aliases go into an optional `"bases": {"name": "https://…"}` key there.
+- **Troubleshooting**: if a remote host is reachable in the browser but not from the container, compare `dig +short <host>` in the container with `dig +short @1.1.1.1 <host>`. OrbStack/Docker inherit the host's `/etc/hosts`, so a stale entry left over from a server migration breaks the lookup.
+
 ## PHP Version
 Currently 8.5.x is used. It's set in following places:
 - `.ddev/config.yaml`

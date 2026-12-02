@@ -121,6 +121,11 @@ set('default_timeout', 600); // default is 300 - asset transfer can take some mo
 
 host('live')
     ->set('labels', ['stage' => 'live'])
+    ->set('url', function () {
+        if (defined('DEP_LIVE_URL')) {
+            return DEP_LIVE_URL;
+        }
+    })
     ->set('hostname', DEP_SERVER)
     ->set('remote_user', DEP_SERVER_USER)
     ->set('port', DEP_SERVER_PORT)
@@ -135,6 +140,11 @@ host('live')
 
 host('test')
     ->set('labels', ['stage' => 'test'])
+    ->set('url', function () {
+        if (defined('DEP_TEST_URL')) {
+            return DEP_TEST_URL;
+        }
+    })
     ->set('hostname', DEP_SERVER)
     ->set('remote_user', DEP_SERVER_USER)
     ->set('port', DEP_SERVER_PORT)

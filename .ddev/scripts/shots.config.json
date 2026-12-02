@@ -1,0 +1,5 @@
+{
+	"viewports": ["desktop", "mobile"],
+	"hide": ".klaro, #klaro, #BetterNavigator, #betternavigator",
+	"mask": ""
+}

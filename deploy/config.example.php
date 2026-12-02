@@ -35,10 +35,16 @@ if (!defined('DEP_REPOSITORY')) {
     define('DEP_REPOSITORY', 'git@github.com:YOURORG/' . DEP_APPLICATION . '.git');
 }
 
+// live-env URL (no trailing slash)
+// define('DEP_LIVE_URL', 'https://domain.tld');
+
 // live-env deploy path - optional, defaults to /home/' . DEP_SERVER_USER . '/' . DEP_WEBDIR . '/0live
 if (!defined('DEP_DEPLOY_LIVE_PATH')) {
     define('DEP_DEPLOY_LIVE_PATH', '/home/' . DEP_SERVER_USER . '/' . DEP_WEBDIR . '/0live');
 }
+
+// test-env URL (no trailing slash)
+// define('DEP_TEST_URL', 'https://test.domain.tld');
 
 // test-env deploy path - optional, defaults to /home/' . DEP_SERVER_USER . '/' . DEP_WEBDIR . '/0test
 if (!defined('DEP_DEPLOY_TEST_PATH')) {
