@@ -20,12 +20,14 @@ class TestEmailTask extends BuildTask
 
     protected string $title = 'Send Test Email';
 
-    protected static string $description = 'Sends a test email to verify mail configuration. Use php ./vendor/bin/sake tasks:test-email --to=email@example.com or per https://domain.tld/dev/tasks/test-email?to=email@example.com';
+    protected static string $description = 'Sends a test email to verify mail configuration. Use php ./vendor/bin/sake tasks:test-email --to=email@example.com [--reply-to=customer@gmail.com] [--bcc=other@example.com] or per https://domain.tld/dev/tasks/test-email?to=email@example.com&reply-to=customer@gmail.com';
 
     public function getOptions(): array
     {
         return [
             new InputOption('to', null, InputOption::VALUE_REQUIRED, 'Email address to send the test email to'),
+            new InputOption('reply-to', null, InputOption::VALUE_REQUIRED, 'Optional Reply-To address'),
+            new InputOption('bcc', null, InputOption::VALUE_REQUIRED, 'Optional BCC address'),
         ];
     }
 
@@ -79,6 +81,25 @@ class TestEmailTask extends BuildTask
             $output->writeln("Using configured admin email: {$to}");
         }
 
+        $getParam = static function (string $name) use ($isCli, $input): ?string {
+            if ($isCli) {
+                return $input->getOption($name);
+            }
+            $controller = Controller::curr();
+
+            return $controller instanceof Controller ? $controller->getRequest()->getVar($name) : null;
+        };
+
+        $replyTo = $getParam('reply-to');
+        $bcc = $getParam('bcc');
+        foreach (['reply-to' => $replyTo, 'bcc' => $bcc] as $name => $address) {
+            if ($address && !Email::is_valid_address($address)) {
+                $output->writeln("Error: Invalid {$name} address: {$address}");
+
+                return Command::FAILURE;
+            }
+        }
+
         $output->writeln("Sending test email to {$to}...");
 
         $bodyContent = "Test email from {$domain}. <br>";
@@ -90,10 +111,19 @@ class TestEmailTask extends BuildTask
             $bodyContent .= "X-Forwarded-For: {$forwardedFor}<br>";
         }
 
+        $subject = "Test: {$domain}";
         $email = Email::create()
             ->setBody($bodyContent)
-            ->setTo($to)
-            ->setSubject("Test: {$domain}");
+            ->setTo($to);
+        if ($replyTo) {
+            $email->setReplyTo($replyTo);
+            $subject .= " [Reply-To: {$replyTo}]";
+        }
+        if ($bcc) {
+            $email->setBCC($bcc);
+            $subject .= " [BCC: {$bcc}]";
+        }
+        $email->setSubject($subject);
 
         try {
             $email->send();

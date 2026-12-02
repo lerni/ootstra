@@ -333,6 +333,7 @@ TractorCow\Robots\Robots:
   disallowed_urls:
     - '/_vc'
     - '/_pqr'
+    - '/*?stage='
   sitemap: '/sitemap.xml'
   disallow_unsearchable: true
 
