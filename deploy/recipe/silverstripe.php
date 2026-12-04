@@ -25,12 +25,14 @@ task('silverstripe:create_dotenv', function (): void {
     $cmsDefaultUser = ask('Please enter a CMS default username', 'admin');
     $cmsDefaultPass = str_replace("'", "\\'", askHiddenResponse('Please enter the CMS password'));
     $baseUrl = get('url') ? "SS_BASE_URL='" . rtrim(get('url'), '/') . "'" : "# SS_BASE_URL=''";
+    $urlHost = parse_url((string) get('url'), PHP_URL_HOST);
+    $allowedHosts = $urlHost && preg_match('/^[A-Za-z0-9.-]+$/', $urlHost) ? $urlHost : '*';
 
     $contents = <<<ENV
 # Environment dev/test/live
 SS_ENVIRONMENT_TYPE='{$type}'
 {$baseUrl}
-SS_ALLOWED_HOSTS='*'
+SS_ALLOWED_HOSTS='{$allowedHosts}'
 
 SS_DEFAULT_ADMIN_USERNAME='{$cmsDefaultUser}'
 SS_DEFAULT_ADMIN_PASSWORD='{$cmsDefaultPass}'
@@ -87,7 +89,7 @@ task('silverstripe:set_script_filename', function (): void {
 });
 
 
-desc('Sets SS_BASE_URL in .env to the stage URL (DEP_LIVE_URL / DEP_TEST_URL)');
+desc('Sets SS_BASE_URL and SS_ALLOWED_HOSTS in .env to the stage URL (DEP_LIVE_URL / DEP_TEST_URL)');
 task('silverstripe:set_base_url', function (): void {
     $url = get('url');
     if (!$url) {
@@ -104,6 +106,12 @@ task('silverstripe:set_base_url', function (): void {
         . "elif grep -q '^# *SS_BASE_URL=' {$env}; then sed -i \"s|^# *SS_BASE_URL=.*|{$line}|\" {$env}; "
         . "else echo \"{$line}\" >> {$env}; fi",
     );
+
+    // only replaces the wildcard, a hand-maintained host list stays untouched
+    $host = parse_url($url, PHP_URL_HOST);
+    if ($host && preg_match('/^[A-Za-z0-9.-]+$/', $host)) {
+        run("sed -i \"s|^SS_ALLOWED_HOSTS='\\*'|SS_ALLOWED_HOSTS='{$host}'|\" {$env}");
+    }
 });
 
 
