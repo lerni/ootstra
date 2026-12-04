@@ -110,6 +110,7 @@ This project uses a devcontainer that runs inside DDEV's web container:
 - Default locale: `de_CH` (set in `app/_config.php`)
 - Logging to `silverstripe.log`
 - Block-based page building with Elemental
+- **`$db` field types**: `Varchar` already defaults to 255 characters, so always write `'Varchar'`, never `'Varchar(255)'`. Only specify a size when it differs, e.g. `'Varchar(50)'`
 - **Module discovery**: Silverstripe's `ManifestFileFinder` treats *any* top-level directory containing a `_config/` folder (or `_config.php`) as a module — independent of whether it's `require`d in composer.json. Useful for bootstrapping new modules: drop a directory with a `_config/` folder at project root and it's live after `db:build --flush`, no composer wiring needed until you're ready to extract it as a proper package
 
 ### Internationalization (i18n) Guidelines
