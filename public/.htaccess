@@ -570,7 +570,7 @@ AddDefaultCharset utf-8
         DirectorySlash On
     </IfModule>
 
-    # Live only: in deploy/live.htaccess uncomment this line and set the canonical host (the only difference between both files).
+    # Deploy activates this line with the host of DEP_<STAGE>_URL (silverstripe:htaccessperstage); stays off without a stage url.
     # RewriteRule ^ - [E=CANONICAL_HOST:www.domain.tld]
 
     # Single redirect for canonical host + HTTPS and trailing slash. CANONICAL_ORIGIN stays empty (same host) unless CANONICAL_HOST is set.

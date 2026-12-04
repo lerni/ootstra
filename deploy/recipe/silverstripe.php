@@ -24,11 +24,12 @@ task('silverstripe:create_dotenv', function (): void {
     $type = in_array($stage, ['test', 'stage', 'staging']) ? 'test' : 'live';
     $cmsDefaultUser = ask('Please enter a CMS default username', 'admin');
     $cmsDefaultPass = str_replace("'", "\\'", askHiddenResponse('Please enter the CMS password'));
+    $baseUrl = get('url') ? "SS_BASE_URL='" . rtrim(get('url'), '/') . "'" : "# SS_BASE_URL=''";
 
     $contents = <<<ENV
 # Environment dev/test/live
 SS_ENVIRONMENT_TYPE='{$type}'
-# SS_BASE_URL=''
+{$baseUrl}
 SS_ALLOWED_HOSTS='*'
 
 SS_DEFAULT_ADMIN_USERNAME='{$cmsDefaultUser}'
@@ -83,6 +84,26 @@ task('silverstripe:set_script_filename', function (): void {
     $deploy_path = get('deploy_path');
     $path = run("realpath {{release_or_current_path}}");
     run("sed -i -e \"/SCRIPT_FILENAME/ s|=.*|='\\" . $path . "'|\" $deploy_path/shared/.env");
+});
+
+
+desc('Sets SS_BASE_URL in .env to the stage URL (DEP_LIVE_URL / DEP_TEST_URL)');
+task('silverstripe:set_base_url', function (): void {
+    $url = get('url');
+    if (!$url) {
+        writeln('No url configured for this stage, SS_BASE_URL left untouched.');
+
+        return;
+    }
+
+    $env = '{{deploy_path}}/shared/.env';
+    $line = "SS_BASE_URL='" . rtrim($url, '/') . "'";
+    // CLI has no request host, without SS_BASE_URL sake renders absolute URLs with the server hostname
+    run(
+        "if grep -q '^SS_BASE_URL=' {$env}; then sed -i \"s|^SS_BASE_URL=.*|{$line}|\" {$env}; "
+        . "elif grep -q '^# *SS_BASE_URL=' {$env}; then sed -i \"s|^# *SS_BASE_URL=.*|{$line}|\" {$env}; "
+        . "else echo \"{$line}\" >> {$env}; fi",
+    );
 });
 
 
@@ -173,7 +194,18 @@ task('silverstripe:htaccessperstage', function (): void {
             ],
         ]);
     }
-})->desc('upload/replace .htaccess stage specific');
+
+    // canonical host = host of the stage url (DEP_LIVE_URL / DEP_TEST_URL), skipped if no url is set
+    $host = parse_url((string) get('url'), PHP_URL_HOST);
+    if ($host && preg_match('/^[A-Za-z0-9.-]+$/', $host)) {
+        writeln('Setting CANONICAL_HOST to ' . $host);
+        run(sprintf(
+            "sed -i -E 's|^[[:space:]]*#?[[:space:]]*(RewriteRule \\^ - \\[E=CANONICAL_HOST:)[^]]*\\]|    \\1%s]|' %s",
+            $host,
+            '{{release_or_current_path}}/public/.htaccess',
+        ));
+    }
+})->desc('upload/replace .htaccess stage specific & set CANONICAL_HOST from stage url');
 
 
 desc('Create directory for dumps');

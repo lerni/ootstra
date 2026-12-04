@@ -169,6 +169,7 @@ task('deploy', function () {
     }
     invoke('silverstripe:installtools');
     invoke('silverstripe:create_dotenv');
+    invoke('silverstripe:set_base_url');
     invoke('deploy:prepare');
     invoke('deploy:vendors');
     invoke('silverstripe:expose_revision');
