@@ -19,12 +19,10 @@ use SilverStripe\Assets\Flysystem\FlysystemAssetStore;
  * Resize all source images that exceed the configured ScaledUploads limits.
  * Reads max_width / max_height from Axllent\ScaledUploads\ScaledUploads config.
  *
- * Run via: php ./vendor/bin/sake tasks:resize-oversized-images
- * Imagick's pixel-cache resource accounting isn't reliably released within a single long-running
- * process even with gc_collect_cycles() (see memory-leak-batch-image-cache.md) - on hosts where
- * that causes widespread "cache resources exhausted" failures, use --limit to process a bounded
- * batch per invocation and re-run the (idempotent) task repeatedly, letting each fresh process
- * start with a clean Imagick resource pool.
+ * Run via: php ./vendor/bin/sake tasks:resize-oversized-images [--limit=N]
+ * The --limit option bounds how many images are processed per run (e.g. for smoke-testing or
+ * avoiding timeouts on large libraries; the original image-backend memory leak was resolved
+ * in https://github.com/silverstripe/silverstripe-assets/pull/718).
  */
 class ResizeOversizedImagesTask extends BuildTask
 {

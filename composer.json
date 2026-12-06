@@ -18,11 +18,11 @@
 		},
         {
             "type": "vcs",
-            "url": "git@bitbucket.org:kraftausdruck/jobpostings.git"
+            "url": "git@ssh.bitbucket.org:kraftausdruck/jobpostings.git"
 		},
         {
             "type": "vcs",
-            "url": "git@bitbucket.org:kraftausdruck/mcp-server-poc.git"
+            "url": "git@ssh.bitbucket.org:kraftausdruck/mcp-server-poc.git"
         },
 		{
 			"type": "vcs",
