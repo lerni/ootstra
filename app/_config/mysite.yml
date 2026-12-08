@@ -336,6 +336,8 @@ TractorCow\Robots\Robots:
     - '/*?stage='
   sitemap: '/sitemap.xml'
   disallow_unsearchable: true
+  extensions:
+    - App\Extensions\RobotsSlugHolderExtension
 
 # opt-in is status quo - no need to preconnect
 # Kraftausdruck\Extensions\PageTrackingExtension:

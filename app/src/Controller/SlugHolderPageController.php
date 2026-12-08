@@ -25,7 +25,7 @@ class SlugHolderPageController extends PageController
         $class = $this->data()->ManagedModel;
         if ($urlSegment && $class && class_exists($class)) {
             $item = $class::get()->filter('URLSegment', $urlSegment)->first();
-            if ($item) {
+            if ($item && $item->canView()) {
                 $this->currentItem = $item;
                 if ($item->hasExtension(UrlifyExtension::class)) {
                     $item->setSlugActive(true);

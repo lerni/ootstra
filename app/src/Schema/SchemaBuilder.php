@@ -188,7 +188,7 @@ class SchemaBuilder
             $items[] = Schema::listItem()
                 ->position($i + 1)
                 ->name($crumb['name'])
-                ->item(Schema::thing()->setProperty('@id', $crumb['url']));
+                ->item($crumb['url']);
         }
 
         return Schema::breadcrumbList()
