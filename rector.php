@@ -6,9 +6,8 @@ use Rector\Config\RectorConfig;
 use Netwerkstatt\SilverstripeRector\Set\SilverstripeSetList;
 use Rector\CodingStyle\Rector\Stmt\NewlineAfterStatementRector;
 use Netwerkstatt\SilverstripeRector\Set\SilverstripeLevelSetList;
-use Rector\CodingStyle\Rector\Encapsed\EncapsedStringsToSprintfRector;
 use Rector\CodingStyle\Rector\ClassMethod\NewlineBeforeNewAssignSetRector;
-use Rector\TypeDeclaration\Rector\StmtsAwareInterface\DeclareStrictTypesRector;
+use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 use Netwerkstatt\SilverstripeRector\Rector\Misc\RenameFieldListMethodsWithoutArrayParamRector;
 
 return RectorConfig::configure()
@@ -35,7 +34,6 @@ return RectorConfig::configure()
     ->withSkip([
         NewlineBeforeNewAssignSetRector::class,
         NewlineAfterStatementRector::class,
-        DeclareStrictTypesRector::class,
-        EncapsedStringsToSprintfRector::class,
+        SafeDeclareStrictTypesRector::class,
         RenameFieldListMethodsWithoutArrayParamRector::class,
     ]);

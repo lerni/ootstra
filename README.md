@@ -112,6 +112,7 @@ Common tasks include:
 - `SilverStripe Shell` - interactive ssshell for debugging
 - `composer install` / `composer update`
 - `composer vendor-expose`
+- `opencode` - launch OpenCode CLI
 
 **Frontend npm/frontend (green):**
 - `npm watch` - Vite dev server

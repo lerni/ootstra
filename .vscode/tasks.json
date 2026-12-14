@@ -109,7 +109,7 @@
       }
     },
     {
-      "label": "logs",
+      "label": "ddev log web",
       "type": "shell",
       "command": "tail -f /var/log/apache2/error.log /var/log/apache2/access.log /var/log/php/*.log 2>/dev/null",
       "group": "build",
@@ -135,7 +135,7 @@
         "focus": true
       },
       "icon": {
-        "color": "terminal.ansiMagenta"
+        "color": "terminal.ansiBlue"
       }
     },
     {
@@ -149,7 +149,7 @@
         "focus": true
       },
       "icon": {
-        "color": "terminal.ansiMagenta"
+        "color": "terminal.ansiBlue"
       }
     },
     {
@@ -163,7 +163,7 @@
         "focus": true
       },
       "icon": {
-        "color": "terminal.ansiMagenta"
+        "color": "terminal.ansiBlue"
       }
     },
     {

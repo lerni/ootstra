@@ -267,9 +267,13 @@ de_CH:
   App\Controller\LlmsTxtController:
     GROUP_BLOGPOSTS: 'Blogbeiträge'
     GROUP_PAGES: 'Seiten'
+    LANGUAGES: Sprachen
+    LANGUAGESINTRO: 'Diese Website ist in mehreren Sprachen verfügbar. Die Seiten unten sind in der Standardsprache aufgeführt, die Übersetzungen stehen in der mehrsprachigen XML-Sitemap.'
+    LANGUAGEDEFAULT: 'Standardsprache, unten aufgeführt'
+    LANGUAGETRANSLATION: 'Übersetzung, siehe XML-Sitemap'
     SITEMAP: 'XML-Sitemap'
-    SITEMAPALL: 'Vollständige Liste aller URLs, u.a. {groups}'
-    SITEMAPONLY: 'Vollständige Liste aller URLs'
+    SITEMAPALL: 'Vollständige Liste aller URLs in allen Sprachen, u.a. {groups}'
+    SITEMAPONLY: 'Vollständige Liste aller URLs in allen Sprachen'
   Page:
     MENU: Menu
     OGDescriptionCustomDescription: 'Defaultwert ist Meta-Description oder Summary bei einem Blog-Post'

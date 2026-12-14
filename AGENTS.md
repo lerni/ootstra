@@ -2,16 +2,17 @@
 
 ## Agent Rules
 - **NEVER run `git commit`, `git push`, `git tag`, or any git write operation without explicit user permission.** Prepare changes, show diffs, and wait for the user to approve before committing.
-- Never ever consider using deployment scripts or push & pull data to environments managed by deployer
+- Never ever consider using deployment scripts or push & pull data to environments managed by deployer.
+- **Only the workspace (`/var/www/html`) survives a DDEV/devcontainer restart.** `~`, `/tmp` and global npm/apt installs are wiped on rebuild. Keep work files, scratch clones and patches inside the project (untracked, e.g. `.scratch/`) and never rely on them outside the workspace. `.scratch/` is a temp folder and is safe for clones of other projects/modules (even with `_config/`): its `_manifest_exclude` file keeps Silverstripe's manifest from scanning it. Never delete that marker file, and never create modules intended to be loaded there (see Module discovery).
 
 ## Prompt Specs (`.prompts/`)
-- Non-trivial tasks get a versioned spec under `.prompts/tasks/NNN-slug.md` (see `.prompts/README.md` and `.prompts/templates/feature-spec.md`). Refine the spec in place as the task evolves instead of losing prompt history to chat scrollback.
-- Reference the spec from the commit message, e.g. `Prompt-Spec: .prompts/tasks/042-add-custom-silverstripe-block.md`.
+- Non-trivial tasks get a versioned spec under `.prompts/tasks/NNNN-slug.md` (see `.prompts/README.md` and `.prompts/templates/feature-spec.md`). Refine the spec in place as the task evolves instead of losing prompt history to chat scrollback.
+- Reference the spec from the commit message, e.g. `Prompt-Spec: .prompts/tasks/0042-add-custom-silverstripe-block.md`.
 - `.prompts/` is excluded from deploys via `clear_paths` in `deploy.php` — it stays in git but never ships to test/live.
 
 ## Idea Backlog (`NEXT.md`)
 - `NEXT.md` at the repo root holds half-baked ideas/prompts that haven't been spec'd out yet — agents may append to it when a tangential idea surfaces during other work.
-- When work actually starts on an item, create `.prompts/tasks/NNN-slug.md` from it and delete the line from `NEXT.md` — one source of truth, no dual-maintenance.
+- When work actually starts on an item, create `.prompts/tasks/NNNN-slug.md` from it and delete the line from `NEXT.md` — one source of truth, no dual-maintenance.
 - `app/todo` is separate: the user's own notes, agents never write to it.
 - Like `.prompts/`, `NEXT.md` is excluded from deploys via `clear_paths` in `deploy.php`.
 
@@ -19,10 +20,9 @@
 This is an opinionated Silverstripe CMS project that provides a ready-to-run, build & deploy CMS instance. It uses:
 - **Silverstripe CMS** with Elemental blocks
 - **DDEV** for local development environment
-- **VSCode devcontainer** (recommended) - runs inside DDEV's web container with all extensions
+- **VSCode devcontainer** (recommended) - runs inside DDEV's web container with all extensions and tasks for common operations (work inside devcontainer)
 - **VITE** frontend builds with laravel-vite-plugin
 - **PHP Deployer** for deployment automation
-- **VSCode** tasks for common operations (work inside devcontainer)
 
 ## Project Structure
 ```
@@ -30,6 +30,8 @@ This is an opinionated Silverstripe CMS project that provides a ready-to-run, bu
 ├── .ddev/                     # DDEV configuration
 ├── .devcontainer/             # Devcontainer configuration
 ├── .vscode/                   # VSCode settings and tasks
+├── .prompts/                  # Versioned task prompt specs (not deployed)
+├── .scratch/                  # Untracked temp/work files
 ├── app/                       # Silverstripe application code
 │   ├── _config/               # YAML configuration
 │   ├── src/                   # PHP classes
@@ -76,7 +78,7 @@ This project uses a devcontainer that runs inside DDEV's web container:
 - `ddev xdebug on/off` - Enable/disable Xdebug
 
 #### Silverstripe Development (blue tasks)
-- `db:build` - Rebuild database schema (runs `sake db:build` in devcontainer, `ddev sake db:build` from host)
+- `db:build - local` - Rebuild database schema (runs `sake db:build --flush` in devcontainer, `ddev sake db:build --flush` from host)
 - `ssshell` - Interactive Silverstripe REPL (Psy Shell) for database queries and debugging
 - `composer install` - Install PHP dependencies
 - `composer update` - Update PHP dependencies
@@ -84,8 +86,10 @@ This project uses a devcontainer that runs inside DDEV's web container:
 
 #### Frontend Development (green tasks)
 - `npm install & update browser data` - Install npm packages
+- `npm audit fix` - Fix npm security vulnerabilities
 - `npm watch` - Start Vite watcher
 - `npm prod` - Production build
+- `clean '/hot' (Vite watcher)` - Remove Vite hot reload file
 - If `npm watch` is already running, changes are picked up automatically - no need to run `npm prod`
 
 #### Deployment (cyan tasks)
@@ -111,7 +115,7 @@ This project uses a devcontainer that runs inside DDEV's web container:
 - Logging to `silverstripe.log`
 - Block-based page building with Elemental
 - **`$db` field types**: `Varchar` already defaults to 255 characters, so always write `'Varchar'`, never `'Varchar(255)'`. Only specify a size when it differs, e.g. `'Varchar(50)'`
-- **Module discovery**: Silverstripe's `ManifestFileFinder` treats *any* top-level directory containing a `_config/` folder (or `_config.php`) as a module — independent of whether it's `require`d in composer.json. Useful for bootstrapping new modules: drop a directory with a `_config/` folder at project root and it's live after `db:build --flush`, no composer wiring needed until you're ready to extract it as a proper package
+- **Module discovery**: Silverstripe's `ManifestFileFinder` treats *any* top-level directory containing a `_config/` folder (or `_config.php`) as a module — independent of whether it's `require`d in composer.json. Useful for bootstrapping new modules: drop a directory with a `_config/` folder at project root and Silverstripe picks it up after `db:build --flush`, no composer wiring needed until you're ready to extract it as a proper package
 
 ### Internationalization (i18n) Guidelines
 - **Always use `_t()` in PHP and `<%t ... %>` in templates** for user-facing strings, never hardcode text

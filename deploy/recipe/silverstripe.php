@@ -85,7 +85,7 @@ task('silverstripe:set_script_filename', function (): void {
     }
     $deploy_path = get('deploy_path');
     $path = run("realpath {{release_or_current_path}}");
-    run("sed -i -e \"/SCRIPT_FILENAME/ s|=.*|='\\" . $path . "'|\" $deploy_path/shared/.env");
+    run("sed -i.bak -e \"/SCRIPT_FILENAME/ s|=.*|='\\" . $path . "'|\" $deploy_path/shared/.env && rm -f $deploy_path/shared/.env.bak");
 });
 
 
@@ -102,15 +102,15 @@ task('silverstripe:set_base_url', function (): void {
     $line = "SS_BASE_URL='" . rtrim($url, '/') . "'";
     // CLI has no request host, without SS_BASE_URL sake renders absolute URLs with the server hostname
     run(
-        "if grep -q '^SS_BASE_URL=' {$env}; then sed -i \"s|^SS_BASE_URL=.*|{$line}|\" {$env}; "
-        . "elif grep -q '^# *SS_BASE_URL=' {$env}; then sed -i \"s|^# *SS_BASE_URL=.*|{$line}|\" {$env}; "
+        "if grep -q '^SS_BASE_URL=' {$env}; then sed -i.bak \"s|^SS_BASE_URL=.*|{$line}|\" {$env} && rm -f {$env}.bak; "
+        . "elif grep -q '^# *SS_BASE_URL=' {$env}; then sed -i.bak \"s|^# *SS_BASE_URL=.*|{$line}|\" {$env} && rm -f {$env}.bak; "
         . "else echo \"{$line}\" >> {$env}; fi",
     );
 
     // only replaces the wildcard, a hand-maintained host list stays untouched
     $host = parse_url($url, PHP_URL_HOST);
     if ($host && preg_match('/^[A-Za-z0-9.-]+$/', $host)) {
-        run("sed -i \"s|^SS_ALLOWED_HOSTS='\\*'|SS_ALLOWED_HOSTS='{$host}'|\" {$env}");
+        run("sed -i.bak \"s|^SS_ALLOWED_HOSTS='\\*'|SS_ALLOWED_HOSTS='{$host}'|\" {$env} && rm -f {$env}.bak");
     }
 });
 
@@ -207,10 +207,12 @@ task('silverstripe:htaccessperstage', function (): void {
     $host = parse_url((string) get('url'), PHP_URL_HOST);
     if ($host && preg_match('/^[A-Za-z0-9.-]+$/', $host)) {
         writeln('Setting CANONICAL_HOST to ' . $host);
+        $htaccess = '{{release_or_current_path}}/public/.htaccess';
         run(sprintf(
-            "sed -i -E 's|^[[:space:]]*#?[[:space:]]*(RewriteRule \\^ - \\[E=CANONICAL_HOST:)[^]]*\\]|    \\1%s]|' %s",
+            "sed -i.bak -E 's|^[[:space:]]*#?[[:space:]]*(RewriteRule \\^ - \\[E=CANONICAL_HOST:)[^]]*\\]|    \\1%s]|' %s && rm -f %s.bak",
             $host,
-            '{{release_or_current_path}}/public/.htaccess',
+            $htaccess,
+            $htaccess,
         ));
     }
 })->desc('upload/replace .htaccess stage specific & set CANONICAL_HOST from stage url');
