@@ -34,7 +34,7 @@ class LlmsTxtController extends Controller
     ];
 
     /** Groups with more entries are not listed one by one, they are only counted and point to sitemap.xml */
-    private static int $max_items_per_group = 60;
+    private static int $max_items_per_group = 100;
 
     /**
      * Class => section heading, the most specific matching class wins. Classes without a match are
