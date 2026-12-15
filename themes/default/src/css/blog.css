@@ -118,8 +118,8 @@ body.blog {
 				flex: 1 1 auto;
 				&::before,
 				&::after {
-					will-change: background-position;
-					transition: background-position;
+					will-change: mask-position;
+					transition: mask-position;
 					transition-duration: 0.12s;
 				}
 			}
@@ -133,14 +133,12 @@ body.blog {
 				width: 1lh;
 				height: 1em;
 				display: inline-block;
-				background-size: auto 80%;
-				background-repeat: no-repeat;
+				mask-size: auto 80%;
+				mask-repeat: no-repeat;
 				color: var(--text-color);
-				background-image: svg-load(
-					"forth.svg",
-					fill=currentColor
-				);
-				background-position: bottom 100% right 50%;
+				background-color: currentColor;
+				mask-image: svg-load("forth.svg", fill=#000);
+				mask-position: bottom 100% right 50%;
 				transform: rotate(180deg);
 			}
 			> img {
@@ -148,7 +146,7 @@ body.blog {
 			}
 			&:hover {
 				span::before {
-					background-position: bottom 100% right 0%;
+					mask-position: bottom 100% right 0%;
 				}
 			}
 		}
@@ -163,21 +161,19 @@ body.blog {
 				width: 1lh;
 				height: 1em;
 				display: inline-block;
-				background-size: auto 80%;
-				background-repeat: no-repeat;
+				mask-size: auto 80%;
+				mask-repeat: no-repeat;
 				color: var(--text-color);
-				background-image: svg-load(
-					"forth.svg",
-					fill=currentColor
-				);
-				background-position: top 100% right 50%;
+				background-color: currentColor;
+				mask-image: svg-load("forth.svg", fill=#000);
+				mask-position: top 100% right 50%;
 			}
 			> img {
 				margin-left: 1em;
 			}
 			&:hover {
 				span::after {
-					background-position: top 100% right 0%;
+					mask-position: top 100% right 0%;
 				}
 			}
 		}
@@ -191,11 +187,10 @@ body.blog {
 			display: block;
 			width: 2.4lh;
 			height: 2.4lh;
-			background-image: svg-load(
-				"grid.svg",
-				fill=var(--gray--light)
-			);
-			background-size: 100% auto;
+			background-color: var(--gray--light);
+			mask-image: svg-load("grid.svg", fill=#000);
+			mask-size: 100% auto;
+			mask-repeat: no-repeat;
 		}
 	}
 }

@@ -158,11 +158,12 @@ nav.breadcrumbs {
 		width: 1em;
 		height: 1em;
 		margin: 0 0.2em;
-		background-repeat: no-repeat;
-		background-image: svg-load("delimiter.svg", stroke=currentColor);
-		background-position: bottom center;
-		background-size: 0.3em;
+		mask-repeat: no-repeat;
+		mask-image: svg-load("delimiter.svg", stroke=#000);
+		mask-position: bottom center;
+		mask-size: 0.3em;
 		color: var(--text-color);
+		background-color: currentColor;
 	}
 }
 
@@ -681,10 +682,11 @@ nav.cat-tag {
 			will-change: transform, opacity;
 			transition: transform, opacity;
 			transition-duration: 160ms;
-			background-repeat: no-repeat;
-			background-image: svg-load("mouse.svg");
-			background-position: bottom center;
-			background-size: 100%;
+			background-color: var(--white);
+			mask-repeat: no-repeat;
+			mask-image: svg-load("mouse.svg", stroke=#000);
+			mask-position: bottom center;
+			mask-size: 100%;
 			width: 1.5em;
 			height: 3.4em;
 			position: absolute;
@@ -745,11 +747,9 @@ nav.cat-tag {
 		&.background-black {
 			p {
 				color: var(--white);
-				&::before {
-					background-image: svg-load("quote-before.svg", fill=currentColor);
-				}
+				&::before,
 				&::after {
-					background-image: svg-load("quote-after.svg", fill=currentColor);
+					background-color: currentColor;
 				}
 			}
 			.swiper-pagination .swiper-pagination-bullet {

@@ -131,13 +131,16 @@ div.swiper-slide {
 .swiper-button-prev,
 .swiper-button-next {
   /* Spacing bottom variants for navigation buttons */
-  &.spacing-bottom-6 { margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - calc(6 * var(--lh) * 0.5 * 1em)); }
-  &.spacing-bottom-5 { margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - calc(5 * var(--lh) * 0.5 * 1em)); }
-  &.spacing-bottom-4 { margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - calc(4 * var(--lh) * 0.5 * 1em)); }
-  &.spacing-bottom-3 { margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - calc(3 * var(--lh) * 0.5 * 1em)); }
-  &.spacing-bottom-2 { margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - calc(2 * var(--lh) * 0.5 * 1em)); }
-  &.spacing-bottom-1 { margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - calc(1 * var(--lh) * 0.5 * 1em)); }
-  &.spacing-bottom-0 { margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - calc(0 * var(--lh) * 0.5 * 1em)); }
+  &[class*='spacing-bottom-'] {
+    margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - (var(--n) * 0.5lh));
+  }
+  &.spacing-bottom-6 { --n: 6; }
+  &.spacing-bottom-5 { --n: 5; }
+  &.spacing-bottom-4 { --n: 4; }
+  &.spacing-bottom-3 { --n: 3; }
+  &.spacing-bottom-2 { --n: 2; }
+  &.spacing-bottom-1 { --n: 1; }
+  &.spacing-bottom-0 { --n: 0; }
 
   .global-alert & {
     margin-top: calc(0px - (var(--swiper-navigation-size) / 2)) !important;

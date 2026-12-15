@@ -268,24 +268,19 @@
 			&::before,
 			&::after {
 				display: inline-block;
-				background-repeat: no-repeat;
-				background-size: 0.5rlh auto;
-				background-position: center center;
+				background-color: var(--text-color);
+				mask-repeat: no-repeat;
+				mask-size: 0.5rlh auto;
+				mask-position: center center;
 				width: 1rlh;
 				height: 1rem;
 				content: "";
 			}
 			&::before {
-				background-image: svg-load(
-					"quote-before.svg",
-					fill=var(--text-color)
-				);
+				mask-image: svg-load("quote-before.svg", fill=#000);
 			}
 			&::after {
-				background-image: svg-load(
-					"quote-after.svg",
-					fill=var(--text-color)
-				);
+				mask-image: svg-load("quote-after.svg", fill=#000);
 			}
 			&:last-child {
 				margin-bottom: 0;

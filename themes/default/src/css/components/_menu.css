@@ -360,10 +360,11 @@ html.mobile-nav--active {
 							> span {
 								height: 100%;
 								color: var(--text-color);
-								background-image: svg-load("arrow-down.svg", stroke=currentColor, stroke-width=20);
-								background-size: auto 0.7em;
-								background-repeat: no-repeat;
-								background-position: center;
+								background-color: currentColor;
+								mask-image: svg-load("arrow-down.svg", stroke=#000, stroke-width=20);
+								mask-size: auto 0.7em;
+								mask-repeat: no-repeat;
+								mask-position: center;
 								transition: transform 0.1s linear;
 								transform: rotate(-90deg);
 							}

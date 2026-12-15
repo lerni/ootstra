@@ -152,13 +152,14 @@
 	height: 1em;
 	margin-left: 0.4em;
 	margin-right: $(arrow-width-small);
-	background-size: auto 70%;
-	background-repeat: no-repeat;
-	background-position: top 0.3em right 0;
-	background-image: svg-load(
+	background-color: $(color);
+	mask-size: auto 70%;
+	mask-repeat: no-repeat;
+	mask-position: top 0.3em right 0;
+	mask-image: svg-load(
 		"arrow-forward.svg",
 		stroke-width=4,
-		stroke=$(color)
+		stroke=#000
 	);
 	transition: all 0.12s;
 }

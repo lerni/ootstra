@@ -102,13 +102,24 @@
 			&[href^="mailto:"],
 			&[href^="tel:"],
 			&[class] {
+				position: relative;
 				padding-left: 1lh;
-				background-repeat: no-repeat;
-				background-position: left 50%;
-				background-size: auto 1em;
 				text-decoration: none;
 				&:not(:last-of-type) {
 					margin-right: 0.5lh;
+				}
+				&::before {
+					content: "";
+					position: absolute;
+					left: 0;
+					top: 50%;
+					transform: translateY(-50%);
+					width: 1em;
+					height: 1em;
+					background-color: currentColor;
+					mask-repeat: no-repeat;
+					mask-position: left 50%;
+					mask-size: auto 1em;
 				}
 			}
 		}
@@ -117,21 +128,18 @@
 			margin-top: 0.5lh;
 		}
 
-		a.vcard {
-			background-image: svg-load('vcard.svg', fill=#000, stroke=#000);
-			background-size: auto .8em;
+		a.vcard::before {
+			mask-image: svg-load('vcard.svg', fill=#000, stroke=#000);
+			mask-size: auto .8em;
 		}
-		a[href^="mailto:"] {
-			background-image: svg-load('mail.svg', stroke=#000);
+		a[href^="mailto:"]::before {
+			mask-image: svg-load('mail.svg', stroke=#000);
 		}
-		a[href^="tel:"] {
-			background-image: svg-load('phone.svg', stroke=#000);
+		a[href^="tel:"]::before {
+			mask-image: svg-load('phone.svg', stroke=#000);
 		}
-		a.qrcode {
-			background-image: svg-load('qr-code-outline.svg', fill=#000, stroke=#000);
-		}
-		a.qrcode {
-			background-image: svg-load('qr-code-outline.svg', fill=#000, stroke=#000);
+		a.qrcode::before {
+			mask-image: svg-load('qr-code-outline.svg', fill=#000, stroke=#000);
 		}
 		a:not([class]) {
 			margin: 0 0 0 auto;

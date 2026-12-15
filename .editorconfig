@@ -23,6 +23,10 @@ indent_style = tab
 indent_size = 2
 indent_style = space
 
+[themes/default/src/**/*.{js,ts}]
+indent_size = 4
+indent_style = tab
+
 [composer.json]
 indent_size = 4
 indent_style = tab

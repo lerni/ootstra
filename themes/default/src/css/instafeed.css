@@ -7,10 +7,11 @@
 			width: 1em;
 			height: 1em;
 			margin: 0 .2em -.16em 0;
-			background-image: svg-load("instagram.svg", stroke=currentColor);
-			background-repeat: no-repeat;
-			background-position: center center;
-			background-size: 90%;
+			background-color: currentColor;
+			mask-image: svg-load("instagram.svg", stroke=#000);
+			mask-repeat: no-repeat;
+			mask-position: center center;
+			mask-size: 90%;
 		}
 	}
 	> a {
@@ -92,7 +93,10 @@
 								display: block;
 								width: 1lh;
 								height: 1lh;
-								background-image: svg-load("instagram.svg", stroke=#fff);
+								background-color: var(--white);
+								mask-image: svg-load("instagram.svg", stroke=#000);
+								mask-repeat: no-repeat;
+								mask-position: center center;
 							}
 						}
 					}

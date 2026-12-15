@@ -54,25 +54,36 @@
 				display: block;
 				color: var(--link-color);
 				&[class] {
+					position: relative;
 					padding-left: 1lh;
-					background-repeat: no-repeat;
-					background-position: left 50%;
-					background-size: auto 1em;
+					&::before {
+						content: "";
+						position: absolute;
+						left: 0;
+						top: 50%;
+						transform: translateY(-50%);
+						width: 1em;
+						height: 1em;
+						background-color: currentColor;
+						mask-repeat: no-repeat;
+						mask-position: left 50%;
+						mask-size: auto 1em;
+					}
 				}
 			}
 
-			a.vcard {
-				background-image: svg-load('vcard.svg', fill=currentColor, stroke=currentColor);
-				background-size: auto .8em;
+			a.vcard::before {
+				mask-image: svg-load('vcard.svg', fill=#000, stroke=#000);
+				mask-size: auto .8em;
 			}
-			a.mail {
-				background-image: svg-load('mail.svg', stroke=currentColor);
+			a.mail::before {
+				mask-image: svg-load('mail.svg', stroke=#000);
 			}
-			a.phone {
-				background-image: svg-load('phone.svg', stroke=currentColor);
+			a.phone::before {
+				mask-image: svg-load('phone.svg', stroke=#000);
 			}
-			a.qrcode {
-				background-image: svg-load('qr-code-outline.svg', fill=currentColor, stroke=currentColor);
+			a.qrcode::before {
+				mask-image: svg-load('qr-code-outline.svg', fill=#000, stroke=#000);
 			}
 
 			a + a {
