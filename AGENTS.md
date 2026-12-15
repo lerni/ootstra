@@ -145,7 +145,7 @@ This project uses a devcontainer that runs inside DDEV's web container:
 - **Modern CSS approach**: Uses CSS custom properties (variables), custom media queries, and PostCSS mixins
 - **Color system**: OKLCH color format `oklch(lightness chroma hue)` for better perceptual uniformity and alpha support, use `color-mix()` and follow OKLCH color format `oklch(from ...)` for dynamic color variations
 - **Responsive design**: Custom media queries defined in `custom-media.css` (e.g., `--cm-l-plus`, `--cm-xl-neg`)
-- **Typography**: Modular scale using `--lh` (line-height) units for consistent vertical rhythm and spacing in generall, for horyzontal spacing see also --spacing or `clamp()` in `themes/default/src/css/variables.css`
+- **Typography**: Modular scale using `--lh` (line-height) units for consistent vertical rhythm and spacing in general, for horizontal spacing see also `--spacing` or `clamp()` in `themes/default/src/css/variables.css`
 - **CSS Reset**: Custom reset based on Andy Bell's modern CSS reset (`uni-sani-reset.css`)
 - **Accessibility**: Focus-visible outlines, prefers-reduced-motion support, visually-hidden utility class
 - **PostCSS mixins**: Reusable patterns for buttons, dropdowns, sliders, and arrow decorations in `mixins.css`
