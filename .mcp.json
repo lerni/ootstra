@@ -9,6 +9,13 @@
       "env": {
         "MCP_TARGET": "local"
       }
+    },
+    "analytics-mcp": {
+      "type": "stdio",
+      "command": "/opt/analytics-mcp/bin/analytics-mcp",
+      "env": {
+        "GOOGLE_APPLICATION_CREDENTIALS": "/var/www/html/.secrets/analytics-mcp.json"
+      }
     }
   }
 }

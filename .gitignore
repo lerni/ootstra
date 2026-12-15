@@ -27,3 +27,5 @@
 !/screenshots/_manifest_exclude
 /.scratch/*
 !/.scratch/_manifest_exclude
+/.secrets/*
+!/.secrets/_manifest_exclude

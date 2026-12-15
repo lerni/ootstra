@@ -106,6 +106,7 @@ set('clear_paths', [
     '.editorconfig',
     '.gitignore',
     '.prompts/',
+    '.secrets/',
     '.vscode/',
     'deploy.php',
     'deploy/',

@@ -44,6 +44,13 @@
         "command": ["php", "vendor/lerni/mcp-server-poc/bin/mcp-server.php"],
         "cwd": ".",
         "environment": { "MCP_TARGET": "local" }
+      },
+      "analytics-mcp": {
+        "type": "local",
+        "command": ["/opt/analytics-mcp/bin/analytics-mcp"],
+        "environment": {
+          "GOOGLE_APPLICATION_CREDENTIALS": "/var/www/html/.secrets/analytics-mcp.json"
+        }
       }
     }
   }
