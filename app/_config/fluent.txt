@@ -35,6 +35,11 @@ SilverStripe\SiteConfig\SiteConfig:
     - GoogleAnalyticsAccountV4IDs
     - Clarity
 
+DNADesign\ElementalVirtual\Model\ElementVirtual:
+  extensions:
+    - 'TractorCow\Fluent\Extension\FluentExtension'
+    - 'App\Extensions\ElementVirtualFluentCleanupExtension'
+
 DNADesign\Elemental\Models\BaseElement:
   extensions:
     - 'TractorCow\Fluent\Extension\FluentVersionedExtension'
