@@ -17,3 +17,4 @@ RUN apt-get install -y python3-venv \
     && python3 -m venv /opt/analytics-mcp \
     && /opt/analytics-mcp/bin/pip install --no-cache-dir analytics-mcp==1.1.0 \
     && chmod -R a+rX /opt/analytics-mcp
+RUN npm i -g modern-web-guidance

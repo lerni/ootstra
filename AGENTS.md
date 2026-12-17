@@ -185,6 +185,7 @@ This project uses a devcontainer that runs inside DDEV's web container:
 - Use SSShell for testing ORM queries
 
 ### Frontend Changes:
+- Consult the `modern-web-guidance` skill (`.agents/skills/modern-web-guidance/SKILL.md`) before implementing new UI components, CSS layouts/animations, forms, or client-side JS; the `modern-web-guidance` CLI is installed globally in the devcontainer (`.mwgrc` configures project policy)
 - Use Vite for builds: `npm --prefix themes/default run build`
 - Follow OKLCH color format and existing CSS patterns
 - Maintain responsive breakpoints from `custom-media.css`

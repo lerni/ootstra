@@ -111,6 +111,8 @@ set('clear_paths', [
     'deploy.php',
     'deploy/',
     'NEXT.md',
+    '.agents/',
+    '.mwgrc',
 ]);
 
 // prevent sending usage statistics

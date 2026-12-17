@@ -1,0 +1,5 @@
+{
+  "allowOriginTrials": false,
+  "allowVolatileFeatures": false,
+  "telemetry": false
+}
