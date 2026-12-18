@@ -409,6 +409,7 @@ When helping with this project, prioritize Silverstripe best practices, DDEV wor
   - 2 spaces for YAML/JSON/JS
   - Trailing whitespace removal, final newline insertion
 - Use PHPUnit for testing (configured in `phpunit.xml.dist`)
+  - If DB tests fail with `Access denied for user 'db'@'%' to database 'ss_tmpdb_*'`, grant privileges with `mysql -h db -u root -proot < .ddev/mysql/grant_test_privileges.sql`
 - PHPCS configuration available in `phpcs.xml.dist`)
 - **Biome** (`themes/default/biome.json` enforces JS/TS/JSON formatting & linting:
   - Tab indentation, single quotes, semicolons always
