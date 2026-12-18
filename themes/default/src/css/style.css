@@ -409,7 +409,7 @@ nav.cat-tag {
 			--hero-height-min: 400px;
 
 			max-height: var(--hero-height-max);
-			@media (--cm-l-to-xl) {
+			@media (--cm-l-only) {
 				max-height: var(--hero-height-min);
 			}
 			figure {
@@ -419,7 +419,7 @@ nav.cat-tag {
 				}
 				img {
 					max-height: var(--hero-height-max);
-					@media (--cm-l-to-xl) {
+					@media (--cm-l-only) {
 						max-height: var(--hero-height-min);
 					}
 				}
