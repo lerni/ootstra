@@ -46,7 +46,7 @@ Array.prototype.forEach.call(heroSwiper, (slider) => {
 		//   clickable: true,
 		// },
 		pagination: {
-			el: '.swiper-pagination',
+			el: sliderPagination,
 			type: 'progressbar',
 		},
 	});

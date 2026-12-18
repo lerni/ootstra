@@ -259,6 +259,8 @@ de_CH:
     AnchorLinkDescription: 'kein gültiger Anker'
     BACKGROUNDCOLOR: 'Element Hintergrundfarbe'
     ISFULLWIDTH: 'in voller Breite zeigen'
+    PUSHUP: 'Nach oben verschieben'
+    PushUpDescription: 'Anzahl Zeilen, die der Block über das vorherige Element ragt (nur grosse Bildschirme)'
     SPACINGBOTTOM: 'Spacing bottom'
     SPACINGTOP: 'Spacing top'
     SpacingDescription: 'Anzahl Zeilen Lauftext (1 - 6)'

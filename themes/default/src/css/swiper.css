@@ -37,14 +37,10 @@ div.swiper-slide {
   z-index: 100;
   bottom: 0;
 
-  /* Spacing bottom variants */
-  &.spacing-bottom-6 { bottom: 6lh; }
-  &.spacing-bottom-5 { bottom: 5lh; }
-  &.spacing-bottom-4 { bottom: 4lh; }
-  &.spacing-bottom-3 { bottom: 3lh; }
-  &.spacing-bottom-2 { bottom: 2lh; }
-  &.spacing-bottom-1 { bottom: 1lh; }
-  &.spacing-bottom-0 { bottom: 0; }
+  /* Inherits --spacing-bottom from parent .element */
+  /* &.hero {
+    bottom: calc(var(--spacing-bottom, 0) * 1lh);
+  } */
 
   .breadcrumbs &,
   .global-alert & {
@@ -53,11 +49,19 @@ div.swiper-slide {
 }
 
 .swiper-pagination-progressbar {
-  width: 100%;
-  height: calc(1 * 0.3 * 1em);
+  width: auto;
+  height: 0.2lh;
   bottom: 0;
   background-color: color-mix(in oklch, oklch(from var(--link-color) l c h / 0.3) 60%, oklch(from var(--white) l c h / 0.2) 40%);
-
+  .txt.inner & {
+    /* Next element's push-up overlap minus the hero's own padding-bottom (only active on --cm-xl-plus) */
+    @media (--cm-xl-plus) {
+      bottom: max(0px, calc((var(--lh) * var(--push-up, 0) + 0.2) * 1em - var(--spacing) * var(--spacing-bottom, 0)));
+    }
+    @media (--cm-xl-neg) {
+      bottom: 0;
+    }
+  }
   .swiper-pagination-progressbar-fill {
     height: 100%;
     background-color: oklch(from var(--link-color) l c h / 0.7);
@@ -130,17 +134,10 @@ div.swiper-slide {
 /* Navigation button spacing adjustments */
 .swiper-button-prev,
 .swiper-button-next {
-  /* Spacing bottom variants for navigation buttons */
-  &[class*='spacing-bottom-'] {
-    margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - (var(--n) * 0.5lh));
+  /* Inherits --spacing-bottom from parent .element */
+  &.hero {
+    margin-top: calc(0px - (var(--swiper-navigation-size) / 2) - (var(--spacing-bottom, 0) * 0.5lh));
   }
-  &.spacing-bottom-6 { --n: 6; }
-  &.spacing-bottom-5 { --n: 5; }
-  &.spacing-bottom-4 { --n: 4; }
-  &.spacing-bottom-3 { --n: 3; }
-  &.spacing-bottom-2 { --n: 2; }
-  &.spacing-bottom-1 { --n: 1; }
-  &.spacing-bottom-0 { --n: 0; }
 
   .global-alert & {
     margin-top: calc(0px - (var(--swiper-navigation-size) / 2)) !important;

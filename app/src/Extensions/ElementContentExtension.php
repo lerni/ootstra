@@ -30,8 +30,8 @@ class ElementContentExtension extends Extension
         }
 
         if ($PushUPField = $fields->dataFieldByName('PushUP')) {
-            $PushUPField->setTitle(_t('DNADesign\Elemental\Models\BaseElement.PUSHUP', 'Nach oben verschieben'));
-            $PushUPField->setDescription(_t('DNADesign\Elemental\Models\BaseElement.SpacingDescription', 'none'));
+            $PushUPField->setTitle(_t('DNADesign\Elemental\Models\BaseElement.PUSHUP', 'Push up'));
+            $PushUPField->setDescription(_t('DNADesign\Elemental\Models\BaseElement.PushUpDescription', 'Number of lines this block overlaps the element above (large screens only)'));
             $fields->addFieldToTab('Root.Settings', $PushUPField);
         }
 

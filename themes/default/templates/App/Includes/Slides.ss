@@ -133,12 +133,16 @@
 					</div>
 				<% end_if %>
 			<% end_loop %>
+            <% if $Items.Count > 1 && $NextElement.PushUP %><div class="txt inner">
+				<% vite 'src/css/swiper.css', 'src/js/swiper.js' %>
+				<div class="swiper-pagination hero push-up-{$NextElement.PushUP}" id="hero-swiper-pagination{$ID}"></div>
+			</div><% end_if %>
 		</div>
 	</div>
 	<% if $Items.Count > 1 %>
 		<% vite 'src/css/swiper.css', 'src/js/swiper.js' %>
-		<div class="swiper-pagination hero spacing-bottom-{$SpacingBottom}" id="hero-swiper-pagination{$ID}"></div>
-		<div class="swiper-button-prev hero spacing-bottom-{$SpacingBottom}" id="hero-swiper-prev{$ID}"></div>
-		<div class="swiper-button-next hero spacing-bottom-{$SpacingBottom}" id="hero-swiper-next{$ID}"></div>
+		<% if not $NextElement.PushUP %><div class="swiper-pagination hero" id="hero-swiper-pagination{$ID}"></div><% end_if %>
+		<div class="swiper-button-prev hero" id="hero-swiper-prev{$ID}"></div>
+		<div class="swiper-button-next hero" id="hero-swiper-next{$ID}"></div>
 	<% end_if %>
 <% end_if %>
