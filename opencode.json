@@ -1,5 +1,12 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "plugins": ["./.agents/hooks/opencode"],
+  "commands": {
+    "prompt-spec": {
+      "description": "Create or update a project prompt spec",
+      "template": "Load the prompt-spec skill and follow its checklist for this spec request: $ARGUMENTS. If no request is given, use the current task context. Limit changes to the spec and any matching backlog entry."
+    }
+  },
   "providers": {
     "lmstudio": {
       "package": "aisdk:@ai-sdk/openai-compatible",

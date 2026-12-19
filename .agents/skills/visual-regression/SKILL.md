@@ -1,6 +1,6 @@
 ---
 name: visual-regression
-description: 'Use for project screenshots, visual regression checks, and comparing rendered pages, metadata or browser errors across snapshots or environments.'
+description: 'Use for Playwright screenshots (screenshot.cjs), batch captures and visual regression checks (shots.cjs), or reviewing pixelmatch diffs. Compare rendered pages, metadata and browser errors across snapshots or environments.'
 ---
 
 # Screenshots and visual comparisons
@@ -28,7 +28,7 @@ before editing, then repeat with the same paths and viewports after the change:
 
 ```bash
 node .ddev/scripts/shots.cjs list
-node .ddev/scripts/shots.cjs capture local before --urls="${DDEV_PRIMARY_URL%/}/" --viewports=desktop,mobile
+node .ddev/scripts/shots.cjs capture local before --urls=/ --viewports=desktop,mobile
 node .ddev/scripts/shots.cjs capture local after --urls-from=before --viewports=desktop,mobile
 node .ddev/scripts/shots.cjs compare before after
 ```
@@ -38,7 +38,6 @@ node .ddev/scripts/shots.cjs compare before after
   baseline. The script reads `DEP_<STAGE>_URL` constants statically from `deploy/config.php`.
   `.ddev/scripts/shots.config.json` provides optional `bases`, viewports and selectors.
 - Limit scope with `--urls=/a,/b`, `--urls=file.txt`, `--filter=<regex>` or `--only=N`.
-  For the homepage use an absolute URL: the script interprets `/` as a filesystem path.
   Other options include `--viewports=laptop,tablet,1920x1080@2`, `--max-height=25000` and
   `--force` (overwrites selected captures; preserve existing user snapshots).
 - Rendering hides the consent banner and BetterNavigator, reduces motion, disables animations,

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "python3 -I -B .agents/hooks/guard.py copilot",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}

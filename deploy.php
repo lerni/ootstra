@@ -102,6 +102,7 @@ set('writable_dirs', [
 
 set('clear_paths', [
     '.ddev/',
+    '.devcontainer/',
     '.dockerignore',
     '.editorconfig',
     '.gitignore',
@@ -111,8 +112,15 @@ set('clear_paths', [
     'deploy.php',
     'deploy/',
     'NEXT.md',
+    '.claude/',
+    '.github/',
+    'CLAUDE.md',
     '.agents/',
+    'AGENTS.md',
+    '.copilotignore',
+    '.mcp.json',
     '.mwgrc',
+    'opencode.json',
 ]);
 
 // prevent sending usage statistics

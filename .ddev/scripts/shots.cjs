@@ -168,7 +168,7 @@ async function resolvePaths(request, base) {
 		paths = readJson(path.join(ROOT, from, 'manifest.json')).pages.map((p) => p.path);
 	} else if (urls === 'sitemap') {
 		paths = await sitemapPaths(request, base);
-	} else if (fs.existsSync(urls)) {
+	} else if (fs.existsSync(urls) && fs.statSync(urls).isFile()) {
 		paths = fs.readFileSync(urls, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
 	} else {
 		paths = urls.split(',').map((p) => p.trim()).filter(Boolean);
