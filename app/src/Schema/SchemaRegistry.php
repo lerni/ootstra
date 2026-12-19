@@ -41,10 +41,23 @@ class SchemaRegistry
                     ...static::asList($data['mainEntity']),
                 ];
             }
-            $data = array_replace_recursive(static::$entities[$id], $data);
+            $data = static::mergeEntity(static::$entities[$id], $data);
         }
 
         static::$entities[$id] = $data;
+    }
+
+    protected static function mergeEntity(array $base, array $incoming): array
+    {
+        foreach ($incoming as $key => $value) {
+            if (is_array($value) && isset($base[$key]) && is_array($base[$key]) && !array_is_list($value) && !array_is_list($base[$key])) {
+                $base[$key] = static::mergeEntity($base[$key], $value);
+            } else {
+                $base[$key] = $value;
+            }
+        }
+
+        return $base;
     }
 
     protected static function asList(mixed $value): array

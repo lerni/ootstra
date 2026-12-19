@@ -6,6 +6,7 @@ use SilverStripe\i18n\i18n;
 use Spatie\SchemaOrg\Schema;
 use Spatie\SchemaOrg\WebPage;
 use Spatie\SchemaOrg\WebSite;
+use Spatie\SchemaOrg\ItemList;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\Control\Director;
 use Spatie\SchemaOrg\LocalBusiness;
@@ -193,6 +194,41 @@ class SchemaBuilder
 
         return Schema::breadcrumbList()
             ->setProperty('@id', SchemaIdentifiers::breadcrumbId($url))
+            ->itemListElement($items);
+    }
+
+    /**
+     * @param iterable<array{id: string, name: string, url: string, type?: string}> $entries
+     */
+    public static function itemList(string $id, string $name, iterable $entries): ?ItemList
+    {
+        $items = [];
+        $position = 0;
+
+        foreach ($entries as $entry) {
+            ++$position;
+            $item = match ($entry['type'] ?? null) {
+                'BlogPosting' => Schema::blogPosting(),
+                'WebPage' => Schema::webPage(),
+                default => Schema::thing(),
+            };
+            $item->setProperty('@id', $entry['id'])
+                ->name($entry['name'])
+                ->url($entry['url']);
+
+            $items[] = Schema::listItem()
+                ->position($position)
+                ->item($item);
+        }
+
+        if (!$items) {
+            return null;
+        }
+
+        return Schema::itemList()
+            ->setProperty('@id', $id)
+            ->name($name)
+            ->numberOfItems($position)
             ->itemListElement($items);
     }
 

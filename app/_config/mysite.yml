@@ -122,6 +122,10 @@ SilverStripe\Blog\Model\Blog:
     - App\Extensions\BlogExtension
     - App\Extensions\LimitCreateExtension(1)
 
+SilverStripe\Blog\Model\BlogController:
+  extensions:
+    - App\Extensions\BlogControllerExtension
+
 SilverStripe\Blog\Model\BlogPost:
   show_in_sitetree: false
   default_sort: 'Sort ASC, PublishDate DESC'

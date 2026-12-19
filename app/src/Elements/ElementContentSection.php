@@ -58,11 +58,18 @@ class ElementContentSection extends BaseElement
     {
         $faqs = [];
         foreach ($this->getFAQParts() as $faq) {
+            $showTitle = $this->Layout === 'Accordion' || (bool) $faq->ShowTitle;
+            $title = trim((string) $faq->Title);
+            $text = trim((string) $faq->Text);
+            if (!$showTitle || $title === '' || $text === '') {
+                continue;
+            }
+
             $faqs[] = Schema::question()
-                ->name($faq->FAQTitle ?: $faq->Title)
+                ->name($title)
                 ->acceptedAnswer(
                     Schema::Answer()
-                        ->text($faq->Text),
+                        ->text($text),
                 );
         }
 

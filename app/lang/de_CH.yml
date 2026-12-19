@@ -99,8 +99,6 @@ de_CH:
     SINGULARNAME: 'Content Part'
     TITLE: Titel
     TitleRequired: 'Titel ist erforderlich!'
-    FAQTITLE: 'Titel/Frage'
-    FAQTitleDescription: 'Übersteuert "Titel" für FAQ Schema'
     DEFAULTOPEN: 'Beim Laden öffnen'
     IsUsedOnComment: 'ContentPart wird in folgenden Elementen verwendet'
   App\Models\CountItem:

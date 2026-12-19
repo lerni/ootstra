@@ -4,7 +4,9 @@ namespace App\Models;
 
 use Page;
 use App\Models\ElementPage;
+use App\Schema\SchemaBuilder;
 use App\Utility\GridFieldHelper;
+use App\Schema\SchemaIdentifiers;
 use SilverStripe\Admin\LeftAndMain;
 use SilverStripe\Control\Controller;
 use SilverStripe\Forms\CheckboxField;
@@ -61,6 +63,50 @@ class HolderPage extends Page
         }
 
         return $childrens;
+    }
+
+    public function provideSchemaEntities(): array
+    {
+        // Filtered views (?tags=) canonicalise to the base holder URL, so they keep WebPage
+        if ($this->getURLCategoryFilter()) {
+            return [];
+        }
+
+        $entries = [];
+        foreach ($this->Items() as $item) {
+            $url = $item->AbsoluteLink();
+            if (!$url) {
+                continue;
+            }
+            $entries[] = [
+                'id' => SchemaIdentifiers::webPageId($url),
+                'name' => (string) $item->Title,
+                'url' => $url,
+                'type' => 'WebPage',
+            ];
+        }
+
+        if (!$entries) {
+            return [];
+        }
+
+        $baseUrl = $this->AbsoluteLink();
+        $list = SchemaBuilder::itemList(
+            SchemaIdentifiers::itemListId($baseUrl),
+            (string) $this->Title,
+            $entries,
+        );
+        if (!$list) {
+            return [];
+        }
+
+        return [
+            $list,
+            [
+                '@id' => SchemaIdentifiers::webPageId($baseUrl),
+                '@type' => 'CollectionPage',
+            ],
+        ];
     }
 
     public function CategoriesWithState()

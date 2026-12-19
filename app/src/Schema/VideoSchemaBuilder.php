@@ -50,7 +50,7 @@ class VideoSchemaBuilder
     private static function pageUrl(): ?string
     {
         foreach (SchemaRegistry::getGraph() as $entity) {
-            if (($entity['@type'] ?? null) === 'WebPage' && !empty($entity['url'])) {
+            if (in_array($entity['@type'] ?? null, ['WebPage', 'CollectionPage'], true) && !empty($entity['url'])) {
                 return $entity['url'];
             }
         }

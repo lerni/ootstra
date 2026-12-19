@@ -19,7 +19,6 @@ class ContentPart extends DataObject
 {
     private static $db = [
         'Title' => 'Varchar',
-        'FAQTitle' => 'Varchar',
         'Text' => 'HTMLText',
         'ShowTitle' => 'Boolean',
         'TitleLevel' => 'Enum("1,2,3","2")',
@@ -52,7 +51,6 @@ class ContentPart extends DataObject
     {
         $labels = parent::fieldLabels($includerelations);
         $labels['Title'] = _t(self::class . '.TITLE', 'Titel');
-        $labels['FAQTitle'] = _t(self::class . '.FAQTITLE', 'Title/Question');
         $labels['DefaultOpen'] = _t(self::class . '.DEFAULTOPEN', 'Open on load');
 
         return $labels;
@@ -89,10 +87,6 @@ class ContentPart extends DataObject
             );
 
             $fields->fieldByName('Root.Main')->unshift($TitleFieldGroup);
-        }
-
-        if ($FAQTitleField = $fields->dataFieldByName('FAQTitle')) {
-            $FAQTitleField->setDescription(_t(self::class . '.FAQTitleDescription', 'Overrides "Title" for FAQ schema'));
         }
 
         if ($DefaultOpenField = $fields->dataFieldByName('DefaultOpen')) {

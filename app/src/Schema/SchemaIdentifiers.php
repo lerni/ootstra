@@ -35,6 +35,11 @@ class SchemaIdentifiers
         return static::forUrl($absoluteUrl, 'breadcrumb');
     }
 
+    public static function itemListId(string $absoluteUrl, string $fragment = 'itemlist'): string
+    {
+        return static::forUrl($absoluteUrl, $fragment);
+    }
+
     public static function forUrl(string $absoluteUrl, string $fragment): string
     {
         return $absoluteUrl . '#' . $fragment;

@@ -16,7 +16,7 @@ class SchemaResponseMiddleware implements HTTPMiddleware
     {
         $response = $delegate($request);
 
-        if (!$response instanceof HTTPResponse || SchemaRegistry::isEmpty()) {
+        if (!$response instanceof HTTPResponse || $response->getStatusCode() >= 400 || SchemaRegistry::isEmpty()) {
             return $response;
         }
 
