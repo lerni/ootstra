@@ -3,10 +3,11 @@
 ## Agent Rules
 - **NEVER run `git commit`, `git push`, `git tag`, or any git write operation without explicit user permission.** Prepare changes, show diffs, and wait for the user to approve before committing.
 - Never ever consider using deployment scripts or push & pull data to environments managed by deployer.
-- **Only the workspace (`/var/www/html`) survives a DDEV/devcontainer restart.** `~`, `/tmp` and global npm/apt installs are wiped on rebuild. Keep work files, scratch clones and patches inside the project (untracked, e.g. `.scratch/`) and never rely on them outside the workspace. `.scratch/` is a temp folder and is safe for clones of other projects/modules (even with `_config/`): its `_manifest_exclude` file keeps Silverstripe's manifest from scanning it. Never delete that marker file, and never create modules intended to be loaded there (see Module discovery).
+- **Only the workspace (`/var/www/html`) survives a DDEV/devcontainer restart.** `~`, `/tmp` and global npm/apt installs are wiped on rebuild. Keep untracked work files, scratch clones and patches in `.scratch/` and never rely on anything outside the workspace. `.scratch/` is safe for clones of other projects/modules (even with `_config/`): its `_manifest_exclude` file keeps Silverstripe's manifest from scanning it. Never delete that marker file and never create modules intended to be loaded there (see Module discovery).
 
 ## Prompt Specs (`.prompts/`)
 - Non-trivial tasks get a versioned spec under `.prompts/tasks/NNNN-slug.md` (see `.prompts/README.md` and `.prompts/templates/feature-spec.md`). Refine the spec in place as the task evolves instead of losing prompt history to chat scrollback.
+- Prefix a task file with an underscore (`.prompts/tasks/_NNNN-slug.md`) for drafts or local-only specs — those are gitignored. Remove the leading `_` when ready to commit.
 - Reference the spec from the commit message, e.g. `Prompt-Spec: .prompts/tasks/0042-add-custom-silverstripe-block.md`.
 - `.prompts/` is excluded from deploys via `clear_paths` in `deploy.php` — it stays in git but never ships to test/live.
 
@@ -55,7 +56,7 @@ This is an opinionated Silverstripe CMS project that provides a ready-to-run, bu
 This project uses a devcontainer that runs inside DDEV's web container:
 - Open workspace in VSCode → Command Palette → "Dev Containers: Reopen in Container"
 - Devcontainer automatically starts DDEV and installs npm packages
-- All extensions (PHP Intelephense, Biome, Log Viewer, Xdebug, etc.) run inside the container
+- `.vscode/extensions.json` suggests only `ms-vscode-remote.remote-containers` for local install; all other extensions (PHP Intelephense, Biome, Log Viewer, Xdebug, etc.) are configured in `.devcontainer/devcontainer.json` and install automatically inside the container
 - Commands run directly without `ddev` prefix (e.g., `composer install`, `sake db:build`)
 - VSCode tasks work seamlessly inside the container
 
@@ -132,7 +133,7 @@ This project uses a devcontainer that runs inside DDEV's web container:
 
 ### Composer Configuration
 - **Minimum Stability**: dev (with prefer-stable: true)
-- **Exposed Assets**: Automatically exposes theme dist files, vendor icons, and app assets (`ddev composer vendor-expose`)
+- **Exposed Assets**: Automatically exposes theme dist files, vendor icons, and app assets (`composer vendor-expose`)
 - **Project Type**: `silverstripe-recipe` for recipe-based installation
 
 ### Frontend Build Process
@@ -163,7 +164,7 @@ This project uses a devcontainer that runs inside DDEV's web container:
 - Elements in `app/src/Elements/`
 - Tasks in `app/src/Tasks/`
 - ModelAdmin in `app/src/Admin/`
-- Utilities in `app/src/Utility/` (namespace `App\Utility`)
+- Utilities in `app/src/Utility/`
 
 ### Templates
 - Silverstripe `.ss` template format
@@ -205,50 +206,23 @@ This project uses a devcontainer that runs inside DDEV's web container:
 - **Mailpit**: Catches all emails in development at https://{projectname}.ddev.site:8026
 - **PHPActor**: Static analysis tool integrated in devcontainer, shows problems in VSCode Problems tab
 
-### PHPActor - Static Analysis for Agents
-**PHPActor provides real-time static analysis visible through VSCode's Problems panel**
+### PHPActor - Static Analysis
+PHPActor reports real-time static analysis diagnostics (imports, return types, undefined symbols, Silverstripe `@extends Extension<...>` generics) to VSCode's Problems panel.
 
-Agents can access these insights using the `get_errors` tool to:
-- Detect missing imports, unused imports, or incorrect class names
-- Identify missing return types or docblock annotations
-- Find undefined properties or methods
-- Catch type mismatches and parameter issues
-- Validate PSR-12 compliance and best practices
-
-**Agent Usage:**
-- Call `get_errors()` without parameters to see all workspace errors
-- Call `get_errors({ filePaths: ['/path/to/file.php'] })` for specific file analysis
-- Use after code changes to validate correctness
-- Fix reported issues to maintain code quality
-
-**Example Issues PHPActor Detects:**
-- Missing imports: `Class "TextAreaField" not found`
-- Missing return types: `Missing return type void`
-- Unused imports: `Name "TextareaField" is imported but not used`
-- Missing generics: `Missing generic tag @extends Extension<object>`
+- **After editing PHP files**: Check diagnostics on the modified files (e.g. `get_errors({ filePaths: ['/path/to/file.php'] })` in VSCode, or `get_errors()` for the whole workspace) and fix any reported issues before finishing.
 
 ### SSShell - Database Inspection Tool
-**Interactive REPL that can be piped with FQN for agent use**
+Interactive Silverstripe REPL (`php ./vendor/bin/ssshell`, or VSCode task "SilverStripe Shell"). Interactive mode preloads common Silverstripe namespace shortcuts (`Image::`, `SiteTree::`, `Member::`); piped/non-interactive mode requires FQN or explicit `use` imports.
 
-- Launch: `php ./vendor/bin/ssshell` (devcontainer) or VSCode task "SilverStripe Shell"
-- Launch from host: `ddev php ./vendor/bin/ssshell`
-- **Interactive mode**: Provides namespace shortcuts (`Image::`, `Member::`, `Page::`)
-- **Piped mode**: Requires fully qualified names (FQN)
-
-**CRITICAL for piped mode - Prevent interactive pager:**
-- ✅ **ALWAYS use:** `echo "query" | PAGER=cat php ./vendor/bin/ssshell | cat`
-- Without this syntax, large outputs will trigger an interactive pager requiring 'q' to quit
-- With this syntax, ANY query works without hanging
-
-**Agent usage examples:**
-  - `echo "SilverStripe\Assets\Image::get()->filter('ID', [1357, 716])->column('Name')" | PAGER=cat php ./vendor/bin/ssshell | cat`
-  - `echo "App\Models\ReferenzPage::get()->count()" | PAGER=cat php ./vendor/bin/ssshell | cat`
-  - `echo "SilverStripe\Security\Member::get()->first()->Email" | PAGER=cat php ./vendor/bin/ssshell | cat`
-  - `echo "DNADesign\Elemental\Models\ElementalArea::get()->map('ID', 'OwnerClassName')->toArray()" | PAGER=cat php ./vendor/bin/ssshell | cat`
-  - `echo "SilverStripe\CMS\Model\SiteTree::get()->limit(5)->column('Title')" | PAGER=cat php ./vendor/bin/ssshell | cat`
-
-- Exit interactive mode with `exit` or Ctrl+D
-- **Note**: Multi-statement queries don't work well when piped
+- **CRITICAL — Non-interactive / agent usage**: **ALWAYS** pass `-n --no-pager --no-color` (prevents hanging in an interactive pager and strips ANSI codes; add `-r` for `var_export`-style raw output):
+  - Single expression: `echo "SilverStripe\CMS\Model\SiteTree::get()->limit(5)->column('Title')" | php ./vendor/bin/ssshell -n --no-pager --no-color`
+  - Multi-statement / `use` imports (avoids shell quoting issues):
+    ```bash
+    php ./vendor/bin/ssshell -n --no-pager --no-color <<'PHP'
+    use SilverStripe\Assets\Image;
+    Image::get()->filter('ID', [1357, 716])->column('Name');
+    PHP
+    ```
 
 ### URL Debugging Parameters
 Add these to any URL during development:
@@ -294,6 +268,7 @@ Add these to any URL during development:
   
 - **Log inspection**: Use `grep_search` or `read_file` on `silverstripe.log`
 
+- **Screenshots & Visual Regression
 - **Screenshots to disk**: The browser tools can't save files into the container. Playwright + Chromium (plus `pixelmatch`/`pngjs`) are preinstalled globally in the web image (`.ddev/web-build/Dockerfile`). Single shot: `node .ddev/scripts/screenshot.cjs <url> <out.png> [--selector=CSS] [--full-page]`. For custom flows `require` the global module: `require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright')`. Use `ignoreHTTPSErrors: true` and `--no-sandbox`. Convert/crop with ImageMagick (`convert`) if needed.
 
 - **Visual regression / environment comparison** — use `.ddev/scripts/shots.cjs` (run it in the web container, never drive the VS Code browser page by page for this):
@@ -305,126 +280,9 @@ Add these to any URL during development:
   - Rendering is stabilised (cookie banner/BetterNavigator hidden, animations off, reduced motion, lazy images loaded, sliders reset, videos paused on frame 0). Nothing is masked by default: deltas in 3rd-party content (Instagram feed, iframes) are expected and easy to judge, and a broken feed must stay detectable. Use `--mask=<css>` only for ad-hoc runs.
   - If a live/test host is unreachable from the container but works in the browser, compare `dig +short <host>` in the container with `dig +short @1.1.1.1 <host>`. OrbStack/Docker inherit the host's `/etc/hosts` (a stale entry after a server migration caused this once).
 
-**Example agent debugging workflow:**
-```bash
-# 1. Check for static analysis errors
-get_errors({ filePaths: ['/var/www/html/app/src/Models/Player.php'] })
-
-# 2. Open page with query debugging
-open_browser_page('https://{projectname}.ddev.site/players?showqueries=1')
-
-# 3. Inspect database state
-echo "App\Models\Player::get()->count()" | PAGER=cat php ./vendor/bin/ssshell | cat
-
-# 4. Check logs for errors
-grep_search({ query: 'error|warning|exception', includePattern: 'silverstripe.log' })
-```
-
-## Extensions and Modules
-
-### Core CMS Extensions
-- **Elemental** (`dnadesign/silverstripe-elemental`) - Block-based page building
-- **UserForms** (`silverstripe/userforms`) - Form builder with Elemental integration
-- **Blog** (`silverstripe/blog`) - Blog functionality with Elemental support
-- **LinkField** (`silverstripe/linkfield`) - Modern link field for internal/external links
-- **Asset Admin** (`silverstripe/asset-admin`) - Enhanced asset management
-
-### Content & SEO
-- **Google Sitemaps** (`wilr/silverstripe-googlesitemaps`) - XML sitemap generation
-- **Meta Title** (`kinglozzer/metatitle`) - Enhanced meta title management
-- **Canonical URLs** (`dorsetdigital/silverstripe-canonical`) - Canonical URL management
-- **Redirected URLs** (`silverstripe/redirectedurls`) - 301 redirect management
-- **Robots.txt** (`tractorcow/silverstripe-robots`) - Dynamic robots.txt generation
-- **Share Care** (`jonom/silverstripe-share-care`) - Social sharing optimization
-
-### Security & Forms
-- **NoCaptcha** (`undefinedoffset/silverstripe-nocaptcha`) - reCAPTCHA integration
-- **Klaro Cookie Consent** (`lerni/klaro-cookie-consent`) - GDPR-compliant cookie consent
-- **Email Obfuscator** (`axllent/silverstripe-email-obfuscator`) - Email address protection
-
-### Media & Assets
-- **FocusPoint** (`jonom/focuspoint`) - Smart image cropping
-- **HTML Editor Srcset** (`bigfork/htmleditorsrcset`) - Responsive images in TinyMCE
-- **SortableFile** (`bummzack/sortablefile`) - Drag & drop file sorting
-- **Select Upload** (`silverstripe/selectupload`) - Enhanced file selection
-
-### Developer Tools
-- **Better Navigator** (`jonom/silverstripe-betternavigator`) - Dev toolbar
-- **Fail Whale** (`bigfork/silverstripe-fail-whale`) - Better error pages
-- **GridField Extensions** (`symbiote/silverstripe-gridfieldextensions`) - Enhanced GridField functionality
-- **Text Target Length** (`jonom/silverstripe-text-target-length`) - Content length indicators
-- **SomeConfig** (`jonom/silverstripe-someconfig`) - Runtime configuration
-
-### Custom Integrations
-- **Tracking** (`lerni/silverstripe-tracking`) - Analytics integration (Google Analytics, Tag Manager)
-- **Web Manifest** (`lerni/silverstripe-webmanifest`) - PWA manifest generation
-- **Google Maps Field** (`innoweb/silverstripe-googlemapfield`) - Google Maps integration
-- **Phone Link** (`firebrandhq/silverstripe-phonelink`) - Phone number formatting
-- **Color Palette** (`heyday/silverstripe-colorpalette`) - Color picker fields
-- **Embed Field** (`nathancox/embedfield`) - Media embedding with custom attributes
-
-### Utilities
-- **Schema.org** (`spatie/schema-org`) - Structured data generation
-- **QR Code** (`endroid/qr-code`) - QR code generation
-- **vCard** (`jeroendesloovere/vcard`) - Contact card generation
-- **iCal** (`eluceo/ical`) - Calendar event generation
-- **CommonMark** (`league/commonmark`) - Markdown processing
-- **LibPhoneNumber** (`giggsey/libphonenumber-for-php`) - Phone number validation
-- **Simple Icons** (`simple-icons/simple-icons`) - Brand icon library
-
-### Development Dependencies
-- **Deployer** (`deployer/deployer`) - Deployment automation
-- **Populate** (`dnadesign/silverstripe-populate`) - Database seeding and sample content creation
-- **SSShell** (`pstaender/ssshell`) - Interactive Silverstripe command line shell (REPL) for debugging, data manipulation, and rapid prototyping. Can be piped with fully qualified class names for agent use.
-- **PHPUnit** (`phpunit/phpunit`) - Testing framework
-
-## VSCode Integration
-- **Devcontainer** (`.devcontainer/devcontainer.json`) provides complete development environment inside DDEV container
-- `.vscode/extensions.json` suggests only `ms-vscode-remote.remote-containers` extension for local installation
-- All other extensions (PHP Intelephense, Biome, Log Viewer, Xdebug, etc.) configured in devcontainer `customizations` and install automatically
-- Tasks are color-coded by function (magenta=DDEV, blue=Silverstripe, green=npm, cyan=deployment)
-- Tasks run inside devcontainer without `ddev` prefix; from host, use equivalent `ddev` commands
-- Debug configuration available for PHP debugging (`.vscode/launch.json`)
-- Log viewer integration for `silverstripe.log`
-
-When helping with this project, prioritize Silverstripe best practices, DDEV workflow efficiency, and established code patterns. Always use proper i18n translation for user-facing strings.
-
 ## Code Quality & Testing
-- Follow PSR-12 coding standards for PHP
-- **PHP-CS-Fixer** (`.php-cs-fixer.dist.php`) enforces code formatting:
-  - `@PSR12` ruleset
-  - Short array syntax: `[]` instead of `array()`
-  - Ordered imports: grouped by type (`class`, `function`, `const`), sorted by length within each group
-  - Remove unused imports
-  - Trailing commas in multiline arrays, arguments, parameters
-  - Binary/unary operator spacing
-  - Blank lines before: `break`, `continue`, `declare`, `return`, `throw`, `try`
-  - Single trait insert per statement
-  - Method arguments ensure fully multiline when multiline
-- **IMPORTANT — After editing PHP files**: Always run `php ./vendor/bin/php-cs-fixer fix <file>` on each modified PHP file to ensure formatting compliance. This is the same fixer that runs on save in VSCode. Run it after all edits to a file are complete, not between individual edits. Run it only on project code. Never run it against files under `vendor/` (e.g. when preparing a PR for a third-party module). Respect the excludes in `.php-cs-fixer.dist.php`.
-
-- **EditorConfig** (`.editorconfig`) enforces consistent coding styles across editors:
-  - UTF-8 encoding, LF line endings
-  - 4 spaces for PHP, tabs for templates/CSS/SCSS
-  - 2 spaces for YAML/JSON/JS
-  - Trailing whitespace removal, final newline insertion
-- Use PHPUnit for testing (configured in `phpunit.xml.dist`)
-  - If DB tests fail with `Access denied for user 'db'@'%' to database 'ss_tmpdb_*'`, grant privileges with `mysql -h db -u root -proot < .ddev/mysql/grant_test_privileges.sql`
-- PHPCS configuration available in `phpcs.xml.dist`)
-- **Biome** (`themes/default/biome.json` enforces JS/TS/JSON formatting & linting:
-  - Tab indentation, single quotes, semicolons always
-  - Recommended linter rules enabled
-- **IMPORTANT — After editing JS/TS/JSON files** in `themes/default/src/` always run `biome check --write <file>` on each modified file to ensure formatting/lint compliance. This is the same tool that runs on save in VSCode. Run it after all edits to a file are complete, not between individual edits.
-
-## Performance Considerations
-- Images use FocusPoint for smart cropping and responsive srcsets
-- Assets in themes/default are optimized through Vites build process
-- Optimize database queries, especially for Elemental blocks
-
-## Security Best Practices
-- Use reCAPTCHA for forms requiring verification
-- Email addresses in FE are automatically obfuscated per axllent/silverstripe-email-obfuscator
-
-## Content Management
-- Always use i18n (`_t()` in PHP, `<%t %>` in templates) for user-facing strings
-- English as default, only add translations to `app/lang/de_CH.yml` when needed
+- **PHP-CS-Fixer** (`.php-cs-fixer.dist.php`, `@PSR12`): **After editing PHP files**, run `php ./vendor/bin/php-cs-fixer fix <file>` on each modified project file (once edits to that file are complete). Never run it on `vendor/` files, and respect the excludes in `.php-cs-fixer.dist.php`.
+- **Biome** (`biome.json` / `themes/default/biome.json`): **After editing JS/TS/JSON files** in `themes/default/src/`, run `biome check --write <file>` on each modified file (once edits to that file are complete).
+- **EditorConfig** (`.editorconfig`): UTF-8, LF; 4 spaces for PHP, tabs for templates/CSS/SCSS, 2 spaces for YAML/JSON/JS.
+- **PHPUnit** (`phpunit.xml.dist`): If DB tests fail with `Access denied for user 'db'@'%' to database 'ss_tmpdb_*'`, grant privileges with `mysql -h db -u root -proot < .ddev/mysql/grant_test_privileges.sql`.
+- **PHPCS**: Configured in `phpcs.xml.dist`.
