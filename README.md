@@ -354,8 +354,9 @@ To use SMTP or other mailers, the `MAILER_DSN` variable should be set in `.env`.
 ## Composer Audit Task
 `php ./vendor/bin/sake tasks:composer-audit` runs `composer audit` to check production dependencies for security advisories (CVEs) and abandoned/end-of-life packages, emailing a report (to `SS_ERROR_EMAIL`/`admin_email` by default) if anything is found. Options: `--to`, `--dry-run`, `--include-dev`, `--abandoned=ignore|report|fail`, `--ignore-severity=low|medium|high|critical` (repeatable). Consider scheduling it as a cron job, e.g.:
 ```bash
-php ./vendor/bin/sake tasks:composer-audit  --abandoned=ignore --ignore-severity=low --ignore-severity=medium
+php ./vendor/bin/sake tasks:composer-audit --abandoned=ignore --ignore-severity=low --ignore-severity=medium >/dev/null
 ```
+The task emails its own report, so cron's mail is redundant. `>/dev/null` discards normal output but keeps errors (Composer failure, mail transport) in cron's mail. `>/dev/null 2>&1` silences everything, so failures go unnoticed.
 
 ## Deploy a branch/tag/revision
 

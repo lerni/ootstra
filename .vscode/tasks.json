@@ -39,9 +39,9 @@
       }
     },
     {
-      "label": "npm install & update browser data",
+      "label": "npm install & update-browserslist-db",
       "type": "shell",
-      "command": "npm --prefix themes/default install && npm --prefix themes/default update browserslist-db baseline-browser-mapping",
+      "command": "npm --prefix themes/default install && npm --prefix themes/default update caniuse-lite baseline-browser-mapping",
       "group": "build",
       "presentation": {
         "reveal": "always",

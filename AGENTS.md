@@ -121,8 +121,9 @@ directories. If skill loading is unavailable, read the relevant `SKILL.md` direc
 
 - Follow `.editorconfig` and the applicable formatter configuration. After all edits to
   a file, run only the checks relevant to that file:
-  - PHP: `php ./vendor/bin/php-cs-fixer fix --path-mode=intersection <file>` on each
-    modified project file. Respect `.php-cs-fixer.dist.php` exclusions. Never format `vendor/`.
+  - PHP: run from `/var/www/html`: `php ./vendor/bin/php-cs-fixer fix --no-interaction --config=.php-cs-fixer.dist.php --path-mode=intersection <file>`
+    on each modified project file (avoiding wrong-CWD config lookup and interactive prompts).
+    Respect `.php-cs-fixer.dist.php` exclusions. Never format `vendor/`.
   - Check PHP diagnostics with `get_errors({ filePaths: [...] })` when available, otherwise
     use `phpactor worse:analyse <file>` (experimental). Fix issues introduced by the change
     and report unrelated existing diagnostics separately.
