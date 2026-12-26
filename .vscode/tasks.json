@@ -339,6 +339,20 @@
       }
     },
     {
+      "label": "Send test email",
+      "type": "shell",
+      "command": "stage=\"${input:testEmailEnv}\" && php ./vendor/bin/dep run -- \"{{bin/php}} ./vendor/bin/sake tasks:test-email --to='${input:testEmailTo}'\" \"$stage\"",
+      "group": "build",
+      "presentation": {
+        "reveal": "always",
+        "panel": "shared",
+        "focus": true
+      },
+      "icon": {
+        "color": "terminal.ansiCyan"
+      }
+    },
+    {
       "label": "cloudflare tunnel",
       "type": "shell",
       "command": "cloudflared tunnel --url http://localhost",
@@ -368,6 +382,23 @@
       "icon": {
         "color": "terminal.ansiBlue"
       }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testEmailEnv",
+      "type": "pickString",
+      "description": "Select environment",
+      "options": [
+        "test",
+        "live"
+      ],
+      "default": "test"
+    },
+    {
+      "id": "testEmailTo",
+      "type": "promptString",
+      "description": "Recipient email address (leave empty to use configured admin_email)"
     }
   ]
 }
