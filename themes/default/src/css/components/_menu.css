@@ -107,7 +107,7 @@
 			> li {
 				margin: auto 0 0 0;
 				display: flex;
-				@media (max-width: var(--bp-xxl-neg)) {
+				@media (--cm-xxl-neg) {
 					&:last-of-type {
 						justify-content: flex-end;
 						.menu2 {
