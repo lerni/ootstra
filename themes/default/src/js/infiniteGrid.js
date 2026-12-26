@@ -58,22 +58,6 @@ window.addEventListener('resize', function() {
   }, 250);
 });
 
-// // Watch for HTMX content swaps
-// document.body.addEventListener('htmx:afterSwap', function(event) {
-//   // Initialize any new masonry grids after content is swapped
-//   initMasonryGrids();
-// });
-
-// // Also initialize after content is fully settled (in case images need to load)
-// document.body.addEventListener('htmx:afterSettle', function(event) {
-//   // Re-render all grids after content has fully settled
-//   gridInstances.forEach(item => {
-//     if (item.instance && typeof item.instance.renderItems === 'function') {
-//       item.instance.renderItems();
-//     }
-//   });
-// });
-
 // Use MutationObserver to detect DOM changes
 const observer = new MutationObserver(mutations => {
   // Look for added nodes that contain masonry-holder

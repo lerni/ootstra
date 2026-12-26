@@ -10,7 +10,7 @@
 		</article >
 	<% end_if %>
 	<% if $CategoriesWithState.Count %><nav class="element blog-post-meta horizontal-spacing">
-		<nav class="cat-tag" data-hx-boost="true" data-hx-indicator=".loader" data-hx-swap="outerHTML show:unset">
+		<nav class="cat-tag">
 			<a href="$Top.Link" class="all<% if not $URLCategoryFirst %> current<% end_if %>" title="<%t SilverStripe\Blog\Model\Blog.Allcategories "Alle" %>"><%t SilverStripe\Blog\Model\Blog.Allcategories "Alle" %></a>
 			<% loop $CategoriesWithState %>
 				<a href="{$Top.Link}?tags={$URLSegment}" class="$CustomLinkingMode" title="$Title" data-segment="$URLSegment">$Title</a>
@@ -36,7 +36,6 @@
 						</div>
 					</a>
 				<% end_loop %>
-				<div class="loader"><%t Page.Loader 'Loading...' %></div>
 			</div>
 		<% end_if %>
 	</article>

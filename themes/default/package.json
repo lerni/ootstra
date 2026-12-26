@@ -35,8 +35,6 @@
     "@fancyapps/ui": "^6.1.14",
     "countup.js": "^2.3.2",
     "headroom.js": "^0.12.0",
-    "hoverintent": "^2.2.1",
-    "htmx.org": "^v2",
     "swiper": "^12.1.1"
   }
 }

@@ -266,14 +266,6 @@
 				width: 100%;
 			}
 		}
-		&:has(.loader.htmx-request) {
-			.masonry-brick {
-				filter: grayscale(90%);
-			}
-			&::after {
-				opacity: .6;
-			}
-		}
 	}
 
 	/* case slider */

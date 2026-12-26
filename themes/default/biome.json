@@ -41,8 +41,7 @@
 			"Event",
 			"CustomEvent",
 			"jQuery",
-			"$",
-			"htmx"
+			"$"
 		]
 	},
 	"assist": {

@@ -17,7 +17,6 @@
 	</article><% end_if %>
 	<article class="element posts horizontal-spacing spacing-top-1 spacing-bottom-2">
 		<% if $PaginatedList.Exists %>
-			<div class="loader"><%t Page.Loader 'Loading...' %></div>
 			<% loop $PaginatedList %>
 				<% include SilverStripe/Blog/PostSummary %>
 			<% end_loop %>

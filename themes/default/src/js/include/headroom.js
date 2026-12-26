@@ -1,10 +1,11 @@
 import Headroom from 'headroom.js';
+import { closeSubmenusOnHeaderHide } from './nav';
 
-// init headroom.js
-const myElement = document.getElementById("header");
-if (myElement) {
-  const headroom = new Headroom(myElement, {
-    "offset": 140
-  });
-  headroom.init();
+const header = document.getElementById('header');
+if (header) {
+	const headroom = new Headroom(header, {
+		offset: 140,
+		onUnpin: () => closeSubmenusOnHeaderHide(header),
+	});
+	headroom.init();
 }

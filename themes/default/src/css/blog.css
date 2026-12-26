@@ -8,34 +8,12 @@ body.blog {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 2lh;
-		&::after {
-			position: absolute;
-			top: 0;
-			right: 0;
-			bottom: 0;
-			left: 0;
-			content: "";
-			z-index: 99;
-			background-color: var(--white);
-			opacity: 0;
-			pointer-events: none;
-		}
-		&:has(.loader.htmx-request) {
-			.post-summary {
-				filter: grayscale(80%);
-			}
-			&::after {
-				opacity: .3;
-			}
-		}
 	}
 	.post-summary {
 		flex: 0 0 calc(33.33333% - calc(4 / 3 * 1lh));
 		display: flex;
 		flex-direction: column;
 		color: var(--text-color);
-		transition: filter linear .3s;
-		filter: grayscale(0%);
 		text-decoration: none;
 		@media (--cm-l-neg) {
 			flex: 0 0 calc(50% - 1lh);

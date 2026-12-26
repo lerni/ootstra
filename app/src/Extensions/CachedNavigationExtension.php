@@ -17,7 +17,7 @@ use SilverStripe\ORM\FieldType\DBHTMLText;
  */
 class CachedNavigationExtension extends Extension
 {
-    public function CachedNavigation()
+    public function CachedNavigation(): DBHTMLText
     {
         $request = $this->getOwner()->getRequest();
         $userGroups = 0;
@@ -57,23 +57,19 @@ class CachedNavigationExtension extends Extension
             $classes = $element->getAttribute('class');
             $element->setAttribute('class', trim($classes . ' current'));
             $element->removeAttribute('data-linkingmode');
+            $xpath->query('./a', $element)->item(0)?->setAttribute('aria-current', 'page');
         }
 
-        // Mark parent pages as section; only expand the one requested via ?expand=<ID>
-        $expandId = (int)$request->getVar('expand');
+        // Mark ancestors as sections and open the one with a top-level disclosure.
         $count = 0;
         while ($current && $current->ParentID != 0 && $count++ < 20) {
-            $isExpanded = $expandId && $expandId === (int)$current->ParentID;
             $sectionElements = $xpath->query("//*[@data-linkingmode='{$current->ParentID}']");
             foreach ($sectionElements as $element) {
                 $classes = $element->getAttribute('class');
-                $element->setAttribute('class', trim($classes . ' section' . ($isExpanded ? ' expanded' : '')));
+                $disclosure = $xpath->query('./button[@aria-controls]', $element)->item(0);
+                $element->setAttribute('class', trim($classes . ' section' . ($disclosure ? ' expanded' : '')));
                 $element->removeAttribute('data-linkingmode');
-                if ($isExpanded) {
-                    foreach ($xpath->query('.//*[@aria-controls]', $element) as $control) {
-                        $control->setAttribute('aria-expanded', 'true');
-                    }
-                }
+                $disclosure?->setAttribute('aria-expanded', 'true');
             }
             $current = $current->Parent();
         }

@@ -22,7 +22,7 @@
 					color: var(--current-color);
 				}
 			}
-			&:has(> a:focus-visible) > a {
+			> :is(a, button):focus-visible {
 				outline: 2px solid var(--link-color);
 			}
 		}
@@ -123,8 +123,9 @@
 					padding-bottom: 2em;
 				}
 
-				.menu2 {
-					visibility: hidden;
+				menu.menu2 {
+					display: none;
+					flex-direction: column;
 					margin: 0 0 auto 0;
 					position: absolute;
 					top: 100%;
@@ -139,12 +140,9 @@
 						position: absolute;
 						top: 0;
 						z-index: -2;
-						opacity: 0;
-						transition: opacity 0.1s linear;
 					}
 					li {
-						height: 0;
-						transition: height linear 0.1s;
+						height: 1.5lh;
 						a {
 							line-height: 1.5lh;
 							display: flex;
@@ -162,7 +160,6 @@
 						left: 0;
 						right: 0;
 						transform: translateY(0);
-						transition: bottom 0.1s ease-out, height 0.1s linear;
 						z-index: -1;
 					}
 					&.current,
@@ -171,24 +168,12 @@
 							background-color: var(--current-color);
 						}
 					}
-					&.expanded,
-					&:focus-within,
-					&:hover {
+					&.expanded {
 						> a::after {
 							bottom: -6px;
-							transition: bottom 0.1s ease-out, height 0.1s linear;
-							z-index: -1;
 						}
 						menu.menu2 {
 							display: flex;
-							visibility: visible;
-							flex-direction: column;
-							&::after {
-								opacity: 1;
-							}
-							li {
-								height: 1.5lh;
-							}
 						}
 					}
 
@@ -197,7 +182,66 @@
 						border: 0;
 						padding: 0;
 						cursor: pointer;
-						display: none;
+						display: grid;
+						place-items: center;
+						align-self: flex-start;
+						flex: none;
+						min-inline-size: 24px;
+						min-block-size: 24px;
+						inline-size: 1.5lh;
+						block-size: 1lh;
+						> span {
+							inline-size: 1em;
+							block-size: 1em;
+							background-color: var(--text-color);
+							mask-image: svg-load("arrow-down.svg", stroke=#000, stroke-width=20);
+							mask-size: auto 0.7em;
+							mask-repeat: no-repeat;
+							mask-position: center;
+							transform: rotate(-90deg);
+							@media (forced-colors: active) {
+								forced-color-adjust: none;
+								background-color: ButtonText;
+							}
+						}
+						&[aria-expanded="true"] > span {
+							transform: none;
+						}
+					}
+
+					/* Without JavaScript nothing can toggle or dismiss a submenu */
+					@media (scripting: none) {
+						&.expanded:not(:hover, :focus-within) {
+							> a::after {
+								bottom: 0;
+							}
+							menu.menu2 {
+								display: none;
+							}
+						}
+						&:hover,
+						&:focus-within {
+							> a::after {
+								bottom: -6px;
+							}
+							menu.menu2 {
+								display: flex;
+							}
+						}
+						.trigger {
+							display: none;
+						}
+					}
+
+					@media (prefers-reduced-motion: no-preference) {
+						&.animate-submenu {
+							> a::after {
+								transition: bottom 0.1s ease-out;
+							}
+							> .trigger > span {
+								transition: transform 0.1s linear;
+							}
+						}
 					}
 				}
 			}
@@ -352,32 +396,15 @@ html.mobile-nav--active {
 						}
 
 						.trigger {
-							width: 2lh;
-							display: flex;
-							flex-direction: column;
-							justify-content: center;
-							cursor: pointer;
-							> span {
-								height: 100%;
-								color: var(--text-color);
-								background-color: currentColor;
-								mask-image: svg-load("arrow-down.svg", stroke=#000, stroke-width=20);
-								mask-size: auto 0.7em;
-								mask-repeat: no-repeat;
-								mask-position: center;
-								transition: transform 0.1s linear;
-								transform: rotate(-90deg);
-							}
+							inline-size: 2lh;
 						}
 
 						&.has-children {
 							menu.menu2 {
-								display: none;
 								flex: 0 0 100%;
 								position: inherit;
 								padding: 0.5lh 0 0 0.5lh;
 								align-items: flex-start; /* last item is flex-end on desktop */
-								flex-direction: column;
 								&::after {
 									display: none;
 								}
@@ -386,15 +413,6 @@ html.mobile-nav--active {
 									a {
 										font-weight: var(--font-weight--normal);
 									}
-								}
-							}
-							&.expanded {
-								.trigger > span {
-									transform: rotate(0deg);
-								}
-								menu.menu2 {
-									visibility: visible;
-									display: flex;
 								}
 							}
 						}

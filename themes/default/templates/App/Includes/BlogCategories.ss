@@ -1,6 +1,6 @@
 <% with $Page %>
 	<% if $CategoriesWithState %>
-		<nav class="element blog-post-meta horizontal-spacing cat-tag" data-hx-boost="true" data-hx-indicator=".loader">
+		<nav class="element blog-post-meta horizontal-spacing cat-tag">
 			<% if $ClassName == 'SilverStripe\Blog\Model\BlogPost' %>
 				<a href="$Parent.Link" class="all" title="<%t SilverStripe\Blog\Model\Blog.Allcategories %>"><%t SilverStripe\Blog\Model\Blog.Allcategories %></a>
 			<% else %>

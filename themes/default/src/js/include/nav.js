@@ -1,155 +1,139 @@
-document.addEventListener('DOMContentLoaded', () => {
-	init();
-});
+const submenuItemSelector = '.menu1 > li.has-children';
+const openSubmenuSelector = `${submenuItemSelector}.expanded`;
+const disclosureSelector = ':scope > button.trigger';
 
-document.body.addEventListener('htmx:afterSettle', (event) => {
-	init();
-});
-
-function init() {
-	// burger
-	const menuButton = document.querySelector('#menuButton');
-	if (menuButton) {
-		menuButton.addEventListener('click', (event) => {
-			document.querySelector('html').classList.toggle('mobile-nav--active');
-			const isExpanded = menuButton.getAttribute('aria-expanded') === 'true';
-			menuButton.setAttribute('aria-expanded', !isExpanded);
-			document.getElementById('header').scrollIntoView();
-		});
+function setExpanded(item, expanded) {
+	const button = item.querySelector(disclosureSelector);
+	const submenu = item.querySelector(':scope > .menu2');
+	if (!expanded && submenu.contains(document.activeElement)) {
+		button.focus({ preventScroll: true });
 	}
-
-	// toggle expanded-class
-	// 1st click on a parent opens its submenu, 2nd click navigates (desktop + mobile)
-	const menu1 = document.querySelector('.menu1');
-	if (menu1) {
-		const collapseAll = (except) => {
-			menu1.querySelectorAll('li.has-children.expanded').forEach((li) => {
-				if (li !== except) collapse(li);
-			});
-		};
-
-		const expand = (li) => {
-			li.classList.add('expanded');
-			li.querySelectorAll('[aria-controls]').forEach((el) =>
-				el.setAttribute('aria-expanded', 'true'),
-			);
-		};
-
-		const collapse = (li) => {
-			li.classList.remove('expanded');
-			li.querySelectorAll('[aria-controls]').forEach((el) =>
-				el.setAttribute('aria-expanded', 'false'),
-			);
-		};
-
-		menu1.addEventListener('click', (event) => {
-			// toggle button: open/close without navigating
-			const trigger = event.target.closest('button.trigger');
-			if (trigger) {
-				event.preventDefault();
-				const li = trigger.closest('li');
-				if (li.classList.contains('expanded')) {
-					collapse(li);
-				} else {
-					collapseAll(li);
-					expand(li);
-				}
-				return;
-			}
-			// parent link: open on first click, navigate on second
-			const parentLink = event.target.closest('li.has-children > a');
-			if (parentLink) {
-				const li = parentLink.closest('li');
-				if (!li.classList.contains('expanded')) {
-					event.preventDefault();
-					collapseAll(li);
-					expand(li);
-				}
-			}
-		});
-
-		// Escape closes the open submenu and returns focus to its parent link
-		menu1.addEventListener('keydown', (event) => {
-			if (event.key === 'Escape') {
-				const li = event.target.closest('li.has-children.expanded');
-				if (li) {
-					collapse(li);
-					li.querySelector(':scope > a').focus();
-				}
-			}
-		});
-
-		// mouse leaving the item (link + submenu) closes a server-side/click-opened submenu (desktop only)
-		menu1.querySelectorAll('li.has-children').forEach((li) => {
-			li.addEventListener('pointerleave', (event) => {
-				if (
-					event.pointerType === 'mouse' &&
-					!document
-						.querySelector('html')
-						.classList.contains('mobile-nav--active') &&
-					!li.contains(document.activeElement)
-				) {
-					collapse(li);
-				}
-			});
-		});
-
-		// click outside the header closes any open submenu (desktop only)
-		document.addEventListener('click', (event) => {
-			if (
-				!event.target.closest('#header') &&
-				!document.querySelector('html').classList.contains('mobile-nav--active')
-			) {
-				collapseAll();
-			}
-		});
-	}
-
-	// Arrow key navigation
-	const topLevelMenuItems = Array.prototype.slice.call(
-		document.querySelectorAll('.menu1 > li > a'),
-	);
-	const allMenuItems = Array.prototype.slice.call(
-		document.querySelectorAll('.menu1 > li > a, .menu2 > li > a'),
-	);
-
-	allMenuItems.forEach((menuItem, index) => {
-		menuItem.addEventListener('keydown', (event) => {
-			var prevIndex = (index - 1 + allMenuItems.length) % allMenuItems.length;
-			var nextIndex = (index + 1) % allMenuItems.length;
-
-			switch (event.key) {
-				case 'ArrowUp':
-					allMenuItems[prevIndex].focus();
-					event.preventDefault();
-					break;
-				case 'ArrowDown':
-					allMenuItems[nextIndex].focus();
-					event.preventDefault();
-					break;
-			}
-		});
-	});
-
-	topLevelMenuItems.forEach((menuItem, index) => {
-		menuItem.addEventListener('keydown', (event) => {
-			var prevIndex =
-				(index - 1 + topLevelMenuItems.length) % topLevelMenuItems.length;
-			var nextIndex = (index + 1) % topLevelMenuItems.length;
-
-			switch (event.key) {
-				case 'ArrowLeft':
-					topLevelMenuItems[prevIndex].focus();
-					event.preventDefault();
-					break;
-				case 'ArrowRight':
-					topLevelMenuItems[nextIndex].focus();
-					event.preventDefault();
-					break;
-			}
-		});
-	});
+	// The server can render an expanded submenu. Only interactive changes animate.
+	item.classList.add('animate-submenu');
+	item.classList.toggle('expanded', expanded);
+	button.setAttribute('aria-expanded', expanded);
 }
+
+function closeOutside(target) {
+	for (const item of document.querySelectorAll(openSubmenuSelector)) {
+		if (!item.contains(target)) setExpanded(item, false);
+	}
+}
+
+export function closeSubmenusOnHeaderHide(header) {
+	const menuButton = header.querySelector('#menuButton');
+	if (menuButton?.getClientRects().length) return;
+
+	const focusedSubmenu = document.activeElement?.closest('.menu2');
+	closeOutside(focusedSubmenu);
+}
+
+// Focus can keep an unpinned header visible. Dismiss when that protection ends.
+document.addEventListener('focusout', (event) => {
+	const header = event.target.closest('#header.headroom--unpinned');
+	if (!header) return;
+	requestAnimationFrame(() => {
+		if (
+			header.matches(
+				'.headroom--unpinned:not(:has(:focus-visible, .menu2:focus-within))',
+			)
+		) {
+			closeSubmenusOnHeaderHide(header);
+		}
+	});
+});
+
+function setMobileMenuExpanded(button, expanded) {
+	if (!expanded) {
+		button.focus({ preventScroll: true });
+		closeOutside(button);
+	}
+	document.documentElement.classList.toggle('mobile-nav--active', expanded);
+	button.setAttribute('aria-expanded', expanded);
+}
+
+// Delegate so replacing the navigation does not require rebinding listeners.
+document.addEventListener(
+	'click',
+	(event) => {
+		const { target } = event;
+		if (!(target instanceof Element)) return;
+
+		const menuButton = target.closest('#menuButton');
+		if (menuButton) {
+			const expanded = menuButton.getAttribute('aria-expanded') !== 'true';
+			setMobileMenuExpanded(menuButton, expanded);
+			document.getElementById('header').scrollIntoView();
+			return;
+		}
+
+		closeOutside(target);
+		const item = target.closest(submenuItemSelector);
+		if (!item || event.defaultPrevented) return;
+
+		const expanded = item.classList.contains('expanded');
+		if (target.closest('button') === item.querySelector(disclosureSelector)) {
+			setExpanded(item, !expanded);
+			return;
+		}
+
+		// Only an ordinary pointer click on a parent link opens its submenu first.
+		if (
+			!expanded &&
+			target.closest('a') === item.querySelector(':scope > a') &&
+			event.detail > 0 &&
+			event.button === 0 &&
+			!event.altKey &&
+			!event.ctrlKey &&
+			!event.metaKey &&
+			!event.shiftKey
+		) {
+			event.preventDefault();
+			setExpanded(item, true);
+		}
+	},
+	{ capture: true },
+);
+
+// Leaving the item or its submenu with the mouse closes it on desktop, unless keyboard focus is inside.
+document.addEventListener('pointerout', (event) => {
+	if (event.pointerType !== 'mouse') return;
+	const item = event.target.closest(openSubmenuSelector);
+	if (!item || item.contains(event.relatedTarget)) return;
+	if (document.querySelector('#menuButton')?.getClientRects().length) return;
+	if (!item.querySelector(':focus-visible')) setExpanded(item, false);
+});
+
+document.addEventListener('keydown', (event) => {
+	if (event.defaultPrevented || !['Tab', 'Escape'].includes(event.key)) return;
+	const item = event.target.closest(openSubmenuSelector);
+	if (!item) {
+		if (event.key !== 'Escape') return;
+		const menuButton = document.querySelector('#menuButton');
+		if (!menuButton?.getClientRects().length) {
+			closeOutside(null);
+			return;
+		}
+		if (menuButton.getAttribute('aria-expanded') !== 'true') return;
+
+		event.preventDefault();
+		setMobileMenuExpanded(menuButton, false);
+		return;
+	}
+
+	if (event.key === 'Tab') {
+		// Wait for native Tab navigation. Focus from a tap can arrive before the click;
+		// collapsing on that focus change would move the next button out of the way.
+		requestAnimationFrame(() => {
+			if (!item.contains(document.activeElement)) setExpanded(item, false);
+		});
+		return;
+	}
+
+	event.preventDefault();
+	item.querySelector(disclosureSelector).focus({ preventScroll: true });
+	setExpanded(item, false);
+});
 
 // we need to prevent loading from cache if back-button is used, cos ios-safari would apply the fadeTo-effect to the destination not the original
 window.onpageshow = (event) => {

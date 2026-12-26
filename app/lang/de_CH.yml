@@ -283,7 +283,7 @@ de_CH:
     HIDESUBNAVI: 'Subnavigation nicht anzeigen'
     SubNaviHiddenByParent: 'Diese Seite wird nicht in der Navigation angezeigt, da bei "{title}" "Subnavigation nicht anzeigen" aktiviert ist.'
     SubNaviExcludedType: 'Seiten vom Typ "{type}" werden nicht in der Navigation angezeigt.'
-    SUBMENU_TOGGLE: 'Untermenü von {title} anzeigen'
+    SUBMENU_TOGGLE: 'Untermenü von {title}'
   SilverStripe\CMS\Model\RedirectorPage:
     NewWindowLabel: 'URL in einem neuen Fenster öffnen'
   SilverStripe\Blog\Model\Blog:

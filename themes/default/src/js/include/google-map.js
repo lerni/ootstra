@@ -6,10 +6,6 @@ var marker_bounds;
 //   init();
 // });
 
-// document.body.addEventListener("htmx:afterSettle", function (event) {
-//   init();
-// });
-
 // var icon = {
 //   url: '/_resources/themes/default/dist/images/marker.png',
 // 	size: new google.maps.Size(300,110),
