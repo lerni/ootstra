@@ -6,10 +6,15 @@
   "service": "web",
   "workspaceFolder": "/var/www/html",
 
-  // Stop the docker-compose stack when the devcontainer is closed
+  // Stop the project containers when the VS Code window closes.
+  // Dev Containers has no shutdownCommand hook to run `ddev stop`, so `stopCompose`
+  // runs `docker compose stop` directly (leaving stopped containers and ddev-router state).
   "shutdownAction": "stopCompose",
 
-  // Ensure DDEV is running before opening (restart to handle unclean shutdowns)
+  // Use `ddev restart -y` instead of `ddev start` to cleanly reconcile the stopped
+  // containers and ddev-router state left behind by `stopCompose` (or unclean shutdowns).
+  // Container-side VS Code Server and AI harness sessions are preserved across restarts
+  // via `.ddev/web-entrypoint.d/persist-sessions.sh` on DDEV's `web-cache` volume.
   "initializeCommand": "ddev restart -y",
 
   // Wait for DDEV to be fully ready
@@ -106,6 +111,9 @@
             "pattern": "silverstripe.log"
           }
         ],
+
+        // Copilot
+        "chat.copilot.memory.local.enabled": true,
 
         // Telemetry
         "telemetry.telemetryLevel": "off"
