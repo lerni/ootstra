@@ -303,8 +303,7 @@ nav.cat-tag {
 		right: -50vw;
 		/* prevents horizontal overflow on ios */
 		@media (--cm-xl-neg) {
-			left: auto;
-			right: auto;
+			left: 0;
 			width: 100%;
 			overflow-x: hidden;
 		}

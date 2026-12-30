@@ -59,7 +59,7 @@
 		right: 0;
 		z-index: 100;
 		&.hero {
-			bottom: calc(var(--spacing-bottom, 0) * 1lh);
+			bottom: calc(var(--spacing) * var(--spacing-bottom, 0))
 		}
 
 		.breadcrumbs &,
@@ -70,7 +70,6 @@
 	.swiper-pagination-progressbar {
 		width: 100%;
 		height: calc($(size) * 0.3);
-		bottom: 0;
 		background-color: color-mix(in oklab, $(color) 18%, var(--white) 12%);
 
 		.swiper-pagination-progressbar-fill {

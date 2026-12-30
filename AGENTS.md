@@ -111,6 +111,8 @@ directories. If skill loading is unavailable, read the relevant `SKILL.md` direc
 
 - Edit `themes/default/src/` and build through Vite. Keep generated `dist/` files out of
   manual edits. Follow existing PostCSS patterns in `themes/default/src/css/`.
+- Use nested CSS with short semantic child class names (`.trigger`, `.icon`, `.count`) and
+  `--` for variants/states (`thing--variant`). Avoid BEM `__` element prefixes.
 - Use semantic custom properties from `_variables.css`, OKLCH colours, `color-mix()` and
   relative `oklch(from ...)` for variations. Use `--lh` for vertical rhythm and `--spacing`
   or `clamp()` for horizontal spacing.

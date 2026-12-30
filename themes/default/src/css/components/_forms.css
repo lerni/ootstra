@@ -251,8 +251,8 @@ form {
 						position: absolute;
 						opacity: 0;
 						&:focus + label {
-							outline: none;
-							box-shadow: 0 0 0 1px var(--white), 0 0 .4em 4px oklch(from var(--current-color, currentColor) l c h / 0.9	);
+							outline: 2px solid var(--current-color, currentColor);
+							outline-offset: 2px;
 						}
 
 						&:checked ~ .radio-check {
@@ -381,7 +381,8 @@ form {
 		}
 
 		&:focus-within:has(input:focus-visible) {
-			box-shadow: 0 0 0 1px var(--white), 0 0 .4em 4px oklch(from var(--current-color, currentColor) l c h / 0.9	);
+			outline: 2px solid var(--current-color, currentColor);
+			outline-offset: 2px;
 		}
 
 		.checkbox {

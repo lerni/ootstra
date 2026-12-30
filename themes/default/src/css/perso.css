@@ -118,8 +118,8 @@
 					height: 1em;
 					background-color: currentColor;
 					mask-repeat: no-repeat;
-					mask-position: left 50%;
-					mask-size: auto 1em;
+					mask-position: left 0;
+					mask-size: 100% auto;
 				}
 			}
 		}
@@ -130,13 +130,15 @@
 
 		a.vcard::before {
 			mask-image: svg-load('vcard.svg', fill=#000, stroke=#000);
-			mask-size: auto .8em;
+			margin-top: 0.1rem;
 		}
 		a[href^="mailto:"]::before {
 			mask-image: svg-load('mail.svg', stroke=#000);
+			margin-top: -0.1rem;
 		}
 		a[href^="tel:"]::before {
 			mask-image: svg-load('phone.svg', stroke=#000);
+			margin-top: -0.05rem;
 		}
 		a.qrcode::before {
 			mask-image: svg-load('qr-code-outline.svg', fill=#000, stroke=#000);
